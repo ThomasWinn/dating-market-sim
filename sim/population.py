@@ -18,7 +18,8 @@ Symbols -> config: w̄ = SideConfig.w_mean, s = w_spread, c = fitness_u_corr,
 
 How the pieces interact:
 - c: the latent c·u + √(1 − c²)·ε has corr exactly c with u, and ranking it keeps the order
-  while making fitness uniform like the other traits. Measured corr(u, fitness) = 0.40.
+  while making fitness uniform like the other traits. Measured corr(u, fitness) = 0.59 at
+  c = 0.6 (ranking shrinks a correlation by about √(3/π) = 0.977).
   A displayed trait that leaks hidden appeal is what lets a model learn u from profiles.
 - (a, b), δ: E[like_rate] = a / (a + b) = 0.40 on side A, 0.10 on side B. The δ·u shift
   averages out but ties pickiness to appeal: corr(u, like_rate) = −0.24 on A and −0.70 on B,

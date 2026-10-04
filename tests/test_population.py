@@ -33,7 +33,9 @@ def test_same_seed_same_people():
 
 def test_fitness_partly_reveals_u():
     s = side()
-    assert np.corrcoef(s.u, s.traits[:, FITNESS])[0, 1] == pytest.approx(0.4, abs=0.04)
+    # The rank transform keeps the order but shrinks a correlation by ~sqrt(3/pi) = 0.977.
+    target = 0.977 * CFG.fitness_u_corr
+    assert np.corrcoef(s.u, s.traits[:, FITNESS])[0, 1] == pytest.approx(target, abs=0.03)
 
 
 @pytest.mark.parametrize("side_cfg", [SIDE_A, SIDE_B])

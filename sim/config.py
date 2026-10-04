@@ -52,7 +52,8 @@ class Config:
     # Population (formulas in population.py)
     ideal_self_similarity: float = 0.5  # ρ: ideal = ρ·own + (1 − ρ)·random. Higher = "like me"
     importance_jitter: float = 0.3  # each person's importance is the side average × U(0.7, 1.3)
-    fitness_u_corr: float = 0.4  # c: higher = fitness reveals more of hidden appeal u
+    fitness_u_corr: float = 0.6  # c: higher = fitness reveals more of hidden appeal u, like
+    # a photo would. Plan default was 0.4
     like_rate_u_shift: float = -0.05  # δ per SD of u. More negative = attractive people pickier
     like_rate_clip: tuple[float, float] = (0.02, 0.9)
 
