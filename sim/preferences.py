@@ -45,6 +45,7 @@ from sim.population import Side, make_side
 
 # Every random part of a run gets its own stream, so changing one part (say, the ranker)
 # doesn't shift the draws behind another (say, the people).
+# "patience" is unused now, but stays in the list so the other streams keep their seeds.
 STREAMS = ("pop_a", "pop_b", "chemistry", "decisions", "patience", "ranker")
 
 

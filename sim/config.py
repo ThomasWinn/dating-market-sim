@@ -1,11 +1,10 @@
 """Every number in the simulator lives here. All defaults are placeholders until calibration.
 
 Asymmetric vs. symmetric is not a switch: it's just per-side numbers. `symmetric(cfg)` copies
-side A onto side B. The only switches that change code paths are the Hinge-mode mechanics.
+side A onto side B.
 """
 
 from dataclasses import dataclass, replace
-from typing import Literal
 
 # Displayed traits, in column order. The first three are "closer to my ideal is better";
 # the last two are "more is better".
@@ -61,15 +60,9 @@ class Config:
     temp: float = 0.3  # T: lower = sharper yes/no, higher = closer to a coin flip near the bar
     chemistry_sd: float = 0.2  # σ_c: higher = more one-off clicks that no trait predicts
 
-    # Browsing. Classroom mode: look at all 10. Hinge mode: scroll up to 50, may quit early.
+    # Browsing: everyone looks at their whole list unless they hit the like cap first.
     list_len: int = 10
-    quit_prob: float = 0.0  # q: chance of quitting after each profile. Avg views ≈ 1/q
-    like_cap: int = 8  # likes per day; liking back is free. Binds side A on 35% of Hinge days
-
-    # Inbox
-    inbox_order: Literal["best", "newest"] = "best"  # "newest" cost reciprocal 14% of matches
-    carry_over: bool = False  # keep unread likes forever. Cost reciprocal another 20%, because a
-    # stale like also hides that pair from each other's feeds
+    like_cap: int = 8  # likes per day; liking back is free. Binds side A on about 9% of days
 
     # Rankers
     explore_frac: float = 0.1  # share of popularity / Elo slots filled at random (every 10th)
@@ -77,14 +70,10 @@ class Config:
     elo_k: float = 32.0  # K: most a rating can move per swipe. Higher = faster but noisier
 
 
-# Exposure targets: the share of the other side an average user sees while browsing over a
-# whole run. Days are derived from these so results stay comparable across market sizes.
-# Inbox reviews add more on top (about 7 points for side B), so the classroom target leaves room.
+# Exposure target: the share of the other side an average user sees while browsing over a
+# whole run. Days are derived from it so results stay comparable across market sizes.
+# Inbox reviews add more on top (about 7 points for side B), so the target leaves room.
 CLASSROOM_EXPOSURE = 0.22
-HINGE_EXPOSURE = 0.27  # leaves room for inbox reviews, as above
-HINGE_VIEWS_PER_DAY = 20  # ~1 / quit_prob
-HINGE_LIST_LEN = 50
-HINGE_QUIT_PROB = 0.05
 
 
 def days_for_exposure(n_per_side: int, views_per_day: float, exposure: float) -> int:
@@ -94,29 +83,6 @@ def days_for_exposure(n_per_side: int, views_per_day: float, exposure: float) ->
 def classroom(n_per_side: int = 500) -> Config:
     days = days_for_exposure(n_per_side, Config.list_len, CLASSROOM_EXPOSURE)
     return Config(n_per_side=n_per_side, days=days)
-
-
-def hinge_stages(n_per_side: int = 500) -> dict[str, Config]:
-    """Classroom mode, then each Hinge mechanic added on top of the previous one.
-
-    Days are held fixed across stages (set by the most-exposing stage) so that each
-    stage differs from the previous one by exactly one mechanic.
-    """
-    days = days_for_exposure(n_per_side, HINGE_VIEWS_PER_DAY, HINGE_EXPOSURE)
-    base = replace(classroom(n_per_side), days=days)
-    scrolling = replace(base, list_len=HINGE_LIST_LEN, quit_prob=HINGE_QUIT_PROB)
-    newest_first = replace(scrolling, inbox_order="newest")
-    carry_over = replace(newest_first, carry_over=True)
-    return {
-        "classroom": base,
-        "+scrolling": scrolling,
-        "+newest_first": newest_first,
-        "+carry_over": carry_over,
-    }
-
-
-def hinge(n_per_side: int = 500) -> Config:
-    return hinge_stages(n_per_side)["+carry_over"]
 
 
 def with_w(cfg: Config, a_mean: float) -> Config:

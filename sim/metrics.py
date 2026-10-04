@@ -31,10 +31,7 @@ def summarize(world, res) -> dict[str, float]:
     zero_match_pct       100 · share of users with no match
     dead_like_share      likes never read (where the pair never matched) / likes sent
     s_gini_likes_received  gini(browse likes each person on side s received)
-    s_like_rate          likes / profiles viewed while browsing. Per view, so people who
-                         view more count more: heavy likers hit the cap and stop, which
-                         pulls side A's rate below target in Hinge mode
-    s_cap_hit_share      browse days that ended at the like cap / browse days
+    s_like_rate          likes / profiles viewed while browsing
     s_exposure           mean over users of (people on the other side seen) / n
     s_u_decile_d         mean matches for the d-th tenth of side s by hidden appeal u
     """
@@ -64,11 +61,6 @@ def summarize(world, res) -> dict[str, float]:
             browse["shown"][(browse["side"] == 1 - i) & browse["liked"]], minlength=n
         )
         to_me = inbox["side"] == i
-        # A browse session is one person's day; did it end because they used every like?
-        session = browse["day"][mine] * n + browse["viewer"][mine]
-        likes_per_session = np.bincount(session, weights=browse["liked"][mine])
-        active = np.bincount(session) > 0
-        cap_hit = likes_per_session[active] >= world.cfg.like_cap
         out |= {
             f"{s}_gini_matches": gini(matches[s]),
             f"{s}_zero_match_pct": 100 * float(np.mean(matches[s] == 0)),
@@ -78,7 +70,6 @@ def summarize(world, res) -> dict[str, float]:
             f"{s}_views_per_user_day": views / (n * res.days),
             f"{s}_dead_like_share": float(dead[to_me].mean()) if to_me.any() else 0.0,
             f"{s}_exposure": float(res.exposure[s].mean()),
-            f"{s}_cap_hit_share": float(cap_hit.mean()) if len(cap_hit) else 0.0,
         }
         for d, v in enumerate(by_decile(matches[s], people.u)):
             out[f"{s}_u_decile_{d}"] = float(v)

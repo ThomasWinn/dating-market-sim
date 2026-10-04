@@ -1,29 +1,28 @@
 """Every baseline ranker x the w sweep x seeds.
 
-    uv run python experiments/01_baselines_sweep.py               # 500/side, both modes
+    uv run python experiments/01_baselines_sweep.py               # 500/side
     uv run python experiments/01_baselines_sweep.py --n 2000      # final numbers
 
-w on the x-axis is side A's average looks-vs-type weight (side B stays 0.1 lower): how much
-attraction is universal. It plays the same role as lambda in the MODE paper.
+w on the x-axis is side A's average looks-vs-type weight (side B keeps the default gap below
+it): how much attraction is universal. It plays the same role as lambda in the MODE paper.
 """
 
 import argparse
 import time
 from pathlib import Path
 
-from sim.config import classroom, hinge, with_w
+from sim.config import classroom, with_w
 from sim.plots import INK_2, figure, finish, series_lines
 from sim.runner import run_grid
 
 ROOT = Path(__file__).resolve().parent.parent / "results"
 W_VALUES = [round(0.1 * i, 1) for i in range(1, 10)]
 HIGH_W = 0.8
-MODES = {"classroom": classroom, "hinge": hinge}
 
 
-def charts(df, mode: str, n: int, seeds: int, out: Path) -> None:
-    sub = f"{mode.capitalize()} mode · {n:,} per side · mean of {seeds} seeds, band = min–max"
-    prefix = out / f"01_{mode}"
+def charts(df, n: int, seeds: int, out: Path) -> None:
+    sub = f"Classroom mode · {n:,} per side · mean of {seeds} seeds, band = min–max"
+    prefix = out / "01_classroom"
 
     fig, (ax,) = figure()
     series_lines(ax, df, "w", "matches")
@@ -94,23 +93,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n", type=int, default=500, help="users per side")
     parser.add_argument("--seeds", type=int, default=3)
-    parser.add_argument("--mode", choices=["classroom", "hinge", "both"], default="both")
     parser.add_argument("--workers", type=int, default=None)
     args = parser.parse_args()
 
-    for mode in ["classroom", "hinge"] if args.mode == "both" else [args.mode]:
-        start = time.perf_counter()
-        base = MODES[mode](args.n)
-        jobs = [({"mode": mode, "w": w}, with_w(base, w)) for w in W_VALUES]
-        df = run_grid(jobs, range(args.seeds), workers=args.workers)
-        out = ROOT / f"n{args.n}"
-        out.mkdir(parents=True, exist_ok=True)
-        df.to_csv(out / f"01_{mode}_sweep.csv", index=False)
-        charts(df, mode, args.n, args.seeds, out)
-        print(
-            f"{mode}: {len(df)} runs, {base.days} days, {time.perf_counter() - start:.0f}s "
-            f"-> results/n{args.n}/01_{mode}_*.png"
-        )
+    start = time.perf_counter()
+    base = classroom(args.n)
+    jobs = [({"w": w}, with_w(base, w)) for w in W_VALUES]
+    df = run_grid(jobs, range(args.seeds), workers=args.workers)
+    out = ROOT / f"n{args.n}"
+    out.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out / "01_classroom_sweep.csv", index=False)
+    charts(df, args.n, args.seeds, out)
+    print(
+        f"{len(df)} runs, {base.days} days, {time.perf_counter() - start:.0f}s "
+        f"-> results/n{args.n}/01_classroom_*.png"
+    )
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from sim.config import FITNESS, SIDE_A, SIDE_B, Config, classroom, hinge_stages, with_w
+from sim.config import FITNESS, SIDE_A, SIDE_B, Config, classroom, with_w
 from sim.population import make_side
 
 N = 5000
@@ -64,7 +64,6 @@ def test_with_w_keeps_the_side_gap():
     assert cfg.side_b.w_mean == pytest.approx(0.8 - gap)
 
 
-def test_days_follow_exposure_targets():
+def test_days_follow_exposure_target():
     assert classroom(500).days == 11
-    stages = hinge_stages(2000)
-    assert {c.days for c in stages.values()} == {27}
+    assert classroom(2000).days == 44

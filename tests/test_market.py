@@ -6,7 +6,7 @@ import pytest
 
 from rankers.baselines import RandomRanker
 from sim.config import Config, classroom, symmetric
-from sim.market import simulate
+from sim.market import Inbox, Log, Market, simulate
 from sim.metrics import summarize
 from sim.preferences import build_world
 
@@ -131,3 +131,19 @@ def test_classroom_preset_keeps_exposure_under_30_percent():
     res = simulate(world, RandomRanker())
     for side in "ab":
         assert res.exposure[side].mean() <= 0.30
+
+
+def test_already_matched_likes_dont_use_attention():
+    """If A and B liked each other the same day, side A reviews first and they match. B's copy
+    of A's like is then resolved: B shouldn't spend attention on it."""
+    world = build_world(CFG, seed=0)
+    m = Market(world, RandomRanker())
+    budget = world.b.attention[0]
+    senders = np.arange(budget + 1)  # one more like than B0 can read
+    m.inbox["b"] = Inbox(np.zeros(len(senders), int), senders, np.zeros(len(senders), int))
+    m.matched[0, 0] = True  # A0 and B0 already matched
+    m.review(day=1)
+    log = pd.DataFrame(Log._join(m.log.inbox))
+    reviewed = log[log.day_reviewed >= 0]
+    assert 0 not in set(reviewed.sender)  # the resolved like was dropped, not read
+    assert len(reviewed) == budget  # and B0 still read a full budget of other likes

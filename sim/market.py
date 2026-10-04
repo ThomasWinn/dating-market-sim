@@ -1,26 +1,21 @@
 """The daily loop. Days run in synchronized rounds:
 
-1. Inbox review: everyone reviews incoming likes (best-first or newest-first) up to their
+1. Inbox review: everyone reviews yesterday's incoming likes, best match first, up to their
    attention budget, and likes back according to their pre-drawn decision. A like-back is a
    match, and liking back is free (it doesn't count against the daily like cap).
-2. Browse: everyone gets a ranked list and swipes until the list ends, they hit the like cap,
-   or they lose patience. Likes sent today arrive in the recipient's inbox tomorrow.
-3. End of day: unreviewed likes vanish (classroom) or carry over (Hinge mode).
+2. Browse: everyone gets a ranked list of 10 and swipes through all of it, unless they hit the
+   like cap first. Likes sent today arrive in the recipient's inbox tomorrow.
+3. End of day: likes nobody got to vanish.
 
 A final review-only round after the last day processes the last day's likes.
 
 The rules behind each step, for person i:
 
-    Review    i reads their top attention_i pending likes, ordered by priority:
-                best-first:    their own P (or Q) for the sender, highest first
-                newest-first:  day sent, latest first
+    Review    i reads their top attention_i pending likes, highest P (or Q) for the sender first
               like back  <=>  D[i, sender] = 1, and a like-back is a match
-    Browse    profiles viewed = min(cap_stop, patience, list length)
-                cap_stop  = position of i's like_cap-th like, if they reach it
-                patience ~ Geometric(q), so E[min(patience, L)] = (1 − (1 − q)^L) / q
-                           which is 18.5 for q = 0.05, L = 50 (side B measured 18.1 a day)
-    Eligible  not seen before, and not waiting in i's inbox. With carry-over this means a
-              stale unread like also blocks the pair from meeting in browse.
+    Browse    profiles viewed = min(cap_stop, list length)
+                cap_stop = position of i's like_cap-th like, if they reach it
+    Eligible  not seen before, and not waiting in i's inbox
 
 Why rankers differ: a pair matches exactly when D_A[a, b] = D_B[b, a] = 1, which happens with
 probability P[a, b] · Q[b, a]. So
@@ -134,9 +129,6 @@ class Market:
         self.inbox = {s: Inbox.empty() for s in SIDES}
         self.arriving: dict[str, tuple] = {}  # today's likes, delivered to inboxes tonight
         self.rng = rng_for(world.seed, "ranker")
-        # Patience gets its own stream with a fixed number of draws per day, so every ranker
-        # faces the same patience for the same person on the same day.
-        self.patience_rng = rng_for(world.seed, "patience")
         self.log = Log()
         ranker.reset(world, self.rng)
 
@@ -148,9 +140,9 @@ class Market:
         for day in range(self.cfg.days):
             swipes = self.review(day) + self.browse(day)
             self.ranker.observe(_join_swipes(swipes))
-            self.end_of_day(drop=not self.cfg.carry_over)
+            self.end_of_day()
         self.review(self.cfg.days)
-        self.end_of_day(drop=True)
+        self.end_of_day()
         return SimResult(
             ranker=self.ranker.name,
             days=self.cfg.days,
@@ -164,7 +156,9 @@ class Market:
         swipes = []
         for s in SIDES:
             box = self.inbox[s]
-            # Likes from someone you've since matched with are resolved, not waiting.
+            # Side A reviews before side B, so if A and B liked each other on the same day, A's
+            # like-back may already have matched them. B's copy of the like is then resolved:
+            # drop it without spending B's attention on it.
             stale = self.matched_from(s)[box.recipient, box.sender]
             self.log.add_inbox(SIDE_ID[s], box.where(stale), day_reviewed=-1, liked_back=False)
             box = box.where(~stale)
@@ -172,10 +166,8 @@ class Market:
                 self.inbox[s] = box
                 continue
 
-            if self.cfg.inbox_order == "best":
-                priority = -self.world.probs(s)[box.recipient, box.sender]
-            else:
-                priority = -box.day_sent
+            # Best first: the likes from people this recipient would like most.
+            priority = -self.world.probs(s)[box.recipient, box.sender]
             # Sort by recipient, then priority (ties broken at random); then each recipient
             # reviews the first `attention` likes in their group.
             order = np.lexsort((self.rng.random(len(box)), priority, box.recipient))
@@ -209,15 +201,11 @@ class Market:
             valid = lists >= 0
             rows = np.arange(n)[:, None]
             would_like = self.decides[s][rows, np.where(valid, lists, 0)] & valid
-            # Stop right after the like that hits the cap, or when patience runs out.
+            # Stop right after the like that hits the cap.
             likes_so_far = np.cumsum(would_like, axis=1)
             hit_cap = likes_so_far >= self.cfg.like_cap
             cap_stop = np.where(hit_cap.any(axis=1), hit_cap.argmax(axis=1) + 1, L)
-            if self.cfg.quit_prob > 0:
-                patience = self.patience_rng.geometric(self.cfg.quit_prob, n)
-            else:
-                patience = np.full(n, L)
-            n_viewed = np.minimum.reduce([cap_stop, patience, valid.sum(axis=1)])
+            n_viewed = np.minimum(cap_stop, valid.sum(axis=1))
             viewed = np.arange(L)[None, :] < n_viewed[:, None]
 
             viewer, position = np.nonzero(viewed)
@@ -235,11 +223,11 @@ class Market:
             self.arriving[o] = (recipient, sender, day)
         return swipes
 
-    def end_of_day(self, drop: bool) -> None:
+    def end_of_day(self) -> None:
         for s in SIDES:
-            if drop:
-                self.log.add_inbox(SIDE_ID[s], self.inbox[s], day_reviewed=-1, liked_back=False)
-                self.inbox[s] = Inbox.empty()
+            # Likes nobody got to today vanish, then tonight's likes are delivered.
+            self.log.add_inbox(SIDE_ID[s], self.inbox[s], day_reviewed=-1, liked_back=False)
+            self.inbox[s] = Inbox.empty()
             if s in self.arriving:
                 self.inbox[s] = self.inbox[s].add(*self.arriving.pop(s))
 
