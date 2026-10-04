@@ -371,6 +371,9 @@ reciprocal recommendation.
 
 ## Step 7: Hinge mode, one mechanic at a time (`experiments/01b_hinge_mode.py`)
 
+> **Archived.** Hinge mode moved to the backlog in step 12, so this experiment and its tests
+> no longer exist. The code is saved at git tag `hinge-mode`. Skip this step for now.
+
 **What:**
 - `tests/test_hinge.py`: one test per mechanic, plus the emergent-behaviour tests.
 - A new metric, `cap_hit_share`: the share of browse days that ended at the like cap.
@@ -437,6 +440,8 @@ effect, and exactly the kind MODE reasons about.
 ---
 
 ## Step 8: Both modes from one command, final 2,000/side runs, scale check
+
+> **Partly archived.** The Hinge-mode half of this step moved to the backlog in step 12.
 
 **What:**
 - `01_baselines_sweep.py` now runs **both modes by default**. That's your doc's "done when":
@@ -668,3 +673,37 @@ That compared 44-day classroom runs with 27-day Hinge runs, so run length was mi
 the mechanics. The clean comparison is 01b, which holds days fixed. At 2,000 per side, adding
 newest-first and carry-over cuts reciprocal by 31%, one-sided by 29%, random by 4%, and Elo by
 0%. Scrolling *helps* every ranker. The README now uses the clean numbers.
+
+---
+
+## Step 12: Hinge mode moved to the backlog
+
+**What:** at your request, the project now has one mode, classroom. Scrolling, newest-first
+inboxes, and carry-over are gone from the code, tests, experiments, results, README and
+report. They're now a backlog item in `dating-market-simulator.md`, along with what the first
+build found. The code is saved at git tag `hinge-mode` (`git checkout hinge-mode` to see it).
+
+**Classroom results didn't change.** I diffed every classroom CSV against the previous run,
+and the largest difference was 0. Two details made that possible:
+- The `"patience"` RNG stream name stays in `STREAMS`. Removing it would have shifted the
+  ranker's stream onto different random numbers.
+- The Hinge branches never ran in classroom mode anyway.
+
+**A near miss worth learning from.** My first pass also deleted the "stale like" check in
+`Market.review`, because I thought only carry-over could trigger it. The diff showed matches
+changing by up to 904. I was wrong because side A reviews before side B within the same round:
+1. If A and B liked each other the same day, A reviews B's like first, and they match.
+2. B's inbox still holds A's like.
+3. The check drops it for free. Without it, B spends one unit of attention on an
+   already-matched like and reads one fewer real like.
+
+I restored the check. No test covered this rule before, so I added one
+(`test_already_matched_likes_dont_use_attention`) and confirmed it fails without the check.
+Lesson: "this can't happen" is a claim to test, not assume. The diff caught it because the
+expected result was "no change at all".
+
+**Also fixed:** the scale-check chart's subtitle still said "Default w (A 0.6, B 0.5)" after
+step 11. It now reads the values from the config.
+
+**Now:** 84 tests (the 8 Hinge tests are gone, and the new one is added). The experiments are
+`01_baselines_sweep.py`, `01c_scale_check.py`, and `01d_top_pick.py`.

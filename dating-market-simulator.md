@@ -17,7 +17,7 @@ The problem has two separate halves, built separately:
 
 | Phase | Build | Read (only these parts) | Done when |
 |---|---|---|---|
-| 1 | Simulator (classroom mode, then Hinge mode) + random / popularity / Elo / one-sided & reciprocal oracles (+ Gale-Shapley stretch) | Elo explainer; Gale-Shapley on Wikipedia | One command produces the baseline sweep charts in both modes |
+| 1 | Simulator (classroom mode) + random / popularity / Elo / one-sided & reciprocal oracles (+ Gale-Shapley stretch) | Elo explainer; Gale-Shapley on Wikipedia | One command produces the baseline sweep charts |
 | 2 | Full reproduction of MODE's synthetic experiment, then MODE inside the simulator | MODE §2–3, §4.1, Appendix B | My Figure 1a looks like theirs |
 | 3 | Matrix factorization per direction → estimated preferences | ALS tutorial | Estimated vs. true preference correlation reported |
 | 4 | Hinge-style reciprocal two-tower in PyTorch | Hinge 2026 paper | Two-tower beats MF on cold start; oracle-vs-learned gap measured |
@@ -27,11 +27,10 @@ The problem has two separate halves, built separately:
 ## Phase 1 — The simulator and baselines
 
 ### Structure
-- **1a — Classroom mode:** simple, controlled rules (close to the MODE paper's world). Get every ranker working and every chart sensible here first.
-- **1b — Hinge mode:** add realistic mechanics **one at a time**, re-running the baseline sweep after each, so every mechanic's effect is measured on its own.
+- **Classroom mode:** simple, controlled rules (close to the MODE paper's world). Get every ranker working and every chart sensible. Hinge mode (more realistic mechanics) is in the backlog.
 
 ### Config and scale
-- **Every number lives in `sim/config.py`.** No magic numbers in code. Only build switches I'll actually flip (the Hinge-mode mechanics are the only alternative code paths).
+- **Every number lives in `sim/config.py`.** No magic numbers in code. Only build switches I'll actually flip.
 - **Asymmetric vs. symmetric is not a switch:** it's just per-side numbers. Setting both sides' numbers equal gives the symmetric market for free.
 - **Users per side is a parameter.** Develop at **500 per side** (fast iteration); run final experiments at **2,000 per side**.
 - **Cap exposure, not just days:** each user should see at most ~25–30% of the other side over a full run (prevents pool exhaustion from compressing differences between rankers). Classroom mode at 2,000/side: 10 profiles × 30 days = 15%. At 500/side, use ~12 days.
@@ -85,26 +84,17 @@ Q[b, a] = same construction, other direction          # B likes A back
 - `temp` ≈ 0.3 in standardized units (placeholder). Check realized like-rates match targets.
 - **The `w` sweep:** shift both sides' average `w` together from low to high (keeping the side gap), e.g. side-A average from 0.1 to 0.9. This is the x-axis of the main charts (same role as λ in the MODE paper). For demos, side-A average ≈ 0.6–0.7.
 
-### Phase 1a — Classroom mode (daily loop)
+### Classroom mode (daily loop)
 Days run in **synchronized rounds**: everyone reviews their inbox, then everyone browses. Likes sent today arrive in the recipient's inbox tomorrow.
 
 1. **Inbox review:** each user reviews incoming likes **best-first** (by their own `P`/`Q`), up to their attention budget, and likes back with true probability. Like-back = match. **Liking back is free** (doesn't use the daily like cap). **Unreviewed likes vanish** at the end of the day.
 2. **Browsing:** the ranker returns a list of **10 profiles**, excluding anyone already seen, already matched, or currently in the user's inbox. The user looks at all 10 and likes each with true probability.
-3. **Daily like cap (8):** rarely binding in classroom mode (10 profiles × like-rate); it matters in Hinge mode.
+3. **Daily like cap (8):** rarely binding (10 profiles × like-rate).
 4. **Log every event:** `day, viewer, shown, position, liked, matched, ranker`, plus inbox events (`received, reviewed, liked_back`).
 
 Matched pairs never see each other again; all users stay in the market for the whole run.
 
 This log is the training data for Phases 3–4.
-
-### Phase 1b — Hinge mode (add one at a time)
-Each is a config switch. After adding each one, re-run the baseline sweep and record what changed.
-
-1. **Scrolling:** ranker returns an ordered list of up to 50; the user scrolls until they've used their **8 daily likes** or lose patience (**~5% chance of quitting after each profile**, ~20 profiles on average). Expected emergent effect: side A hits the like cap; side B runs out of patience first and sends far fewer likes. Nobody codes that in.
-2. **Newest-first inbox:** incoming likes are reviewed newest first instead of best-first.
-3. **Carry-over forever:** unreviewed likes stay in the inbox. Combined with newest-first, popular users' old likes are effectively dead: timing matters as much as compatibility.
-
-Exposure check for scrolling: ~20 profiles/day × 30 days at 2,000/side ≈ 30% of the pool.
 
 ### Rankers
 - **Random** — the floor.
@@ -121,7 +111,7 @@ Exposure check for scrolling: ~20 profiles/day × 30 days at 2,000/side ≈ 30% 
 - % of users with zero matches
 - Matches by `u` decile (the "who gets left behind" chart)
 - **Likes never reviewed** (share of sent likes that died in an inbox) — the clearest single congestion measure
-- Realized like-rate per side; profiles viewed per user, by side (Hinge mode)
+- Realized like-rate per side
 
 ### Sanity checks before trusting anything
 - High `w` → likes concentrate heavily at the top. Low `w` → much flatter. If not, it's a bug.
@@ -136,7 +126,6 @@ Exposure check for scrolling: ~20 profiles/day × 30 days at 2,000/side ≈ 30% 
   - Gini of matches vs. `w`
   - matches by `u` decile at a high `w`
   - one-sided vs. reciprocal oracle (why reciprocal recommendation exists)
-- `experiments/01b_hinge_mode.py`: one chart per added mechanic, showing what it changed (especially dead likes and profiles viewed by side)
 - `experiments/01c_scale_check.py`: key results at 500 / 1,000 / 2,000 per side, to confirm they don't flip with market size
 - README section: setup, charts, three findings, limitations
 
@@ -165,13 +154,12 @@ Exposure check for scrolling: ~20 profiles/day × 30 days at 2,000/side ≈ 30% 
 ### Step B — MODE inside my simulator
 - Feed the simulator's true `P` and `Q` into MODE (no learning yet).
 - **Classroom mode first:** it already matches MODE's assumptions (fixed lists, best-first inbox review, nothing carries over). Remaining mismatch: both sides browse in my simulator; MODE assumes one proactive side. Start with side A proactive to match the paper, then try both.
-- **Then Hinge mode:** scrolling, newest-first review, and carry-over all break MODE's assumptions. Does its advantage survive?
 - Decide how often to recompute MODE (daily is fine at 2,000×2,000 with 10-item lists; vectorize the ranking-probability loop).
 - Compare against Phase 1 rankers (including the reciprocal oracle) on matches, Gini, zero-match %, dead likes, per-user regret (MODE's sub-optimality metric), and runtime.
 
 ### Deliverables
 - `experiments/02_mode_repro.py` + my Figure 1a next to theirs
-- `experiments/03_mode_in_sim.py` + comparison table (classroom and Hinge mode)
+- `experiments/03_mode_in_sim.py` + comparison table
 - Paper note (template below)
 
 ---
@@ -230,7 +218,7 @@ dating-sim/
     config.py          # every number, per side
     population.py      # generate users + traits
     preferences.py     # true P, Q
-    market.py          # daily loop (classroom + Hinge-mode switches) + logging
+    market.py          # daily loop + logging
     metrics.py
   rankers/
     baselines.py       # random, popularity, one-sided oracle, reciprocal oracle, naive, reciprocal
@@ -244,7 +232,6 @@ dating-sim/
     two_tower.py
   experiments/
     01_baselines_sweep.py
-    01b_hinge_mode.py
     01c_scale_check.py
     02_mode_repro.py
     03_mode_in_sim.py
@@ -268,6 +255,14 @@ In my simulator:  what matches, what doesn't, what I'll try
 ---
 
 ## Backlog (after Phase 4)
+- **Hinge mode:** realistic mechanics on top of classroom mode, added **one at a time**, re-running the baseline sweep after each so every mechanic's effect is measured on its own. Built once and shelved to focus on classroom mode; the code is at git tag `hinge-mode`.
+  1. **Scrolling:** ranker returns an ordered list of up to 50; the user scrolls until they've used their **8 daily likes** or lose patience (**~5% chance of quitting after each profile**, ~20 profiles on average). Expected emergent effect: side A hits the like cap; side B runs out of patience first and sends far fewer likes. Nobody codes that in.
+  2. **Newest-first inbox:** incoming likes are reviewed newest first instead of best-first.
+  3. **Carry-over forever:** unreviewed likes stay in the inbox. Combined with newest-first, popular users' old likes are effectively dead: timing matters as much as compatibility.
+  - Exposure check for scrolling: ~20 profiles/day at 2,000/side, so hold a run to ~30% of the pool.
+  - Deliverable: `experiments/01b_hinge_mode.py`, one chart per added mechanic (especially dead likes and profiles viewed by side).
+  - Then MODE in Hinge mode: scrolling, newest-first review, and carry-over all break MODE's assumptions. Does its advantage survive?
+  - What the first build found: the predicted cap-vs-patience split emerged (side A ended 35% of days at the cap, side B 4%); newest-first plus carry-over cut the reciprocal oracle's matches by 31% but random's by 4%; and a like stuck unread in a flooded inbox also hid that pair from each other's feeds.
 - **Calibration against real data:**
   - **Libimseti** (Czech dating site, ~17M user-to-user ratings): tune `w` until the simulated likes-received distribution roughly matches.
   - **Columbia speed-dating data** (Fisman et al., ~8k dates, both people's decisions + rated traits, same-religion importance): tune side like-rates and trait importance.
