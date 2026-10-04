@@ -21,13 +21,13 @@ population.py.
 How the knobs interact (measured at 500/side unless noted):
 - w: share of weight on universal appeal. Raising side A's average from 0.1 to 0.9 raises the
   Gini of expected likes received (A→B) from 0.27 to 0.42, and likes start tracking u
-  (corr 0.38 -> 0.97). Both parts are z-scored first, so w = 0.6 really means 60% appeal.
+  (corr 0.48 -> 0.97). Both parts are z-scored first, so w = 0.6 really means 60% appeal.
 - imp on more-is-better traits: everyone ranks fitness and ambition the same way, so they act
   like a second u inside "type". At the plan's weights they were 78% of taste variance and w
   barely changed concentration; at the current weights they're about 18%.
 - T: how sharp a decision is. As T → 0, P becomes a hard 0/1 cutoff at θ. A large T blurs
   decisions toward a coin flip near θ. T is also why a plain quantile θ overshoots: at
-  T = 0.3, side B's 10.3% target came out at 14.5% before calibration.
+  T = 0.3, side B's 10.3% target came out at 14.3% before calibration.
 - like_rate only moves the bar θ. It never changes who ranks above whom for a viewer.
 - σ_c: one-off clicks no trait predicts. Because it's shared, mutual interest is a little
   more likely than independent draws would give.

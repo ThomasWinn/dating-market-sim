@@ -610,3 +610,61 @@ a real effect).
 **Natural next step:** Phase 2, which reproduces MODE's Figure 1a. Step 7's carry-over result
 (a stale like blocking rediscovery) is a good thing to bring to the MODE paper's assumptions:
 MODE assumes nothing carries over.
+
+---
+
+## Step 11: Your decision, and a more looks-driven market
+
+**Your call on step 2:** keep the ¼× fitness and ambition weights. You also wanted swiping to be
+more superficial, which matches the research:
+- In speed-dating data (Fisman et al. 2006), physical attractiveness is the strongest
+  predictor of a "yes", more so for men.
+- In online dating (Hitsch, Hortaçsu & Ariely 2010), looks matter most.
+
+Raising the fitness and ambition weights would have made the market superficial in a way the
+`w` dial can't control. With the plan's weights, the market looked like `w` ≈ 0.8 wherever the
+dial was set. So I used the settings built for this instead:
+
+| setting | before | now | why |
+|---|---|---|---|
+| side A (men) `w` | 0.6 | **0.75** | looks matter more to men |
+| side B (women) `w` | 0.5 | **0.6** | still looks-led, less so |
+| `fitness_u_corr` | 0.4 | **0.6** | fitness is mostly a photo signal (measured corr 0.59) |
+
+Two commits, so each is easy to undo. Two tests now read these values from the config instead
+of hardcoding them. The symmetric-market test averages 8 seeds instead of 3: at the new
+defaults, zero-match share varies about 1.5 points per seed. Over 12 seeds, the two sides
+differ by only 0.28 points.
+
+### Before vs. after (2,000 per side, classroom mode, mean of 3 seeds)
+| ranker | matches before | matches now | zero-match % before → now | dead likes before → now |
+|---|---|---|---|---|
+| reciprocal oracle | 111,263 | 95,341 (−14%) | 3.0 → 6.8 | 18% → 23% |
+| one-sided oracle | 89,018 | 74,284 (−17%) | 5.8 → 12.3 | 49% → 58% |
+| random | 50,581 | 44,765 (−11%) | 4.5 → 8.4 | 4.9% → 5.8% |
+| Elo | 40,846 | 37,389 (−8%) | 6.3 → 11.2 | 6.0% → 6.8% |
+| popularity | 19,050 | 18,396 (−3%) | 25.5 → 34.3 | 92.5% → 93.1% |
+
+**Likes follow looks more closely:** the correlation between the likes a person would get
+and their hidden appeal went from 0.91 to 0.96 on side B, and 0.76 to 0.79 on side A. Gini of
+likes received went from 0.35 to 0.39 on side B, and 0.60 to 0.65 on side A. In plain words, a
+more superficial market makes fewer matches, and it leaves about twice as many people with
+none. The ranker order doesn't change.
+
+### Everything was rerun at the new defaults
+- All experiments, at 500 and 2,000 per side. Charts and CSVs in `results/` are regenerated.
+- The quoted numbers in the code comments, the README, and the report. Steps 2–9 above keep
+  the numbers measured at the time, under the old defaults.
+- **Scale check:** classroom mode keeps the same order at every size. In Hinge mode, the
+  one-sided oracle and random are now tied at every size, within each other's seed ranges
+  (e.g. 39,044 vs 39,383 at 2,000). Their order flips at 2,000, and that flip is noise.
+- **New finding:** in this market, Hinge mechanics wipe out the one-sided oracle's whole
+  advantage. In classroom mode it makes almost 2× random's matches (53,994 vs 28,385 in 01b).
+  In full Hinge mode it makes the same.
+
+### A correction
+Steps 8 and 10 said Hinge mode cut the reciprocal oracle's matches by 35% and random's by 10%.
+That compared 44-day classroom runs with 27-day Hinge runs, so run length was mixed in with
+the mechanics. The clean comparison is 01b, which holds days fixed. At 2,000 per side, adding
+newest-first and carry-over cuts reciprocal by 31%, one-sided by 29%, random by 4%, and Elo by
+0%. Scrolling *helps* every ranker. The README now uses the clean numbers.

@@ -32,7 +32,12 @@ How Phase 1 was built, step by step and with the reasoning, is in
 There are two sides, A and B. `P[a, b]` is the chance A likes B, and `Q[b, a]` is the chance B
 likes A. Each person's score for someone mixes general appeal `u` (hidden) with fit to their
 own type (based on displayed traits). The weight `w` sets the mix: high `w` means everyone
-wants the same people. Side A likes often and leans on looks; side B is picky.
+wants the same people. Side A (men) likes often and leans on looks; side B (women) is picky.
+
+The defaults are looks-driven (`w` = 0.75 for side A, 0.6 for side B), because swiping mostly
+is: physical attractiveness is the strongest predictor of a "yes" in speed-dating data
+(Fisman et al. 2006), more so for men, and looks matter most in online dating (Hitsch,
+Hortaçsu & Ariely 2010). Fitness is a strong looks signal (corr 0.6 with appeal).
 
 Every day:
 
@@ -73,15 +78,18 @@ run.
 ![Side A vs side B behavior](results/n2000/01b_sides_by_stage.png)
 ![Who gets left behind](results/n2000/01_classroom_u_deciles.png)
 
-1. **Asking "will they like me back?" is worth about 25% more matches and halves the dead
-   likes.** At 2,000 per side, classroom mode, w = 0.6: the reciprocal oracle makes 111,263
-   matches vs. 89,018 for the one-sided oracle, and 18% of its likes die unread vs. 49%.
-   Showing people who *you* like most sends everyone to the same few inboxes.
-2. **Congestion beats compatibility.** Popularity ranking does worse than random (19,050 vs.
-   50,581 matches) because 92% of its likes die in overflowing inboxes. In Hinge mode, the
-   rankers that herd lose the most (reciprocal −35%, one-sided −42%, random −10%). With
-   carry-over and newest-first, a like stuck unread in a flooded inbox also hides that pair
-   from each other's feeds.
+All numbers are for the default market at 2,000 per side, mean of 3 seeds.
+
+1. **Asking "will they like me back?" is worth about 28% more matches and leaves far fewer
+   dead likes.** In classroom mode the reciprocal oracle makes 95,341 matches vs. 74,284 for
+   the one-sided oracle, and 23% of its likes die unread vs. 58%. Showing people who *you*
+   like most sends everyone to the same few inboxes.
+2. **Congestion beats compatibility.** Popularity ranking does worse than random (18,396 vs.
+   44,765 matches) because 93% of its likes die in overflowing inboxes. Adding newest-first
+   inboxes and carry-over (same run length) cuts the reciprocal oracle's matches by 31% and
+   the one-sided oracle's by 29%, but random's by only 4%. In full Hinge mode the one-sided
+   oracle is no better than random. A like stuck unread in a flooded inbox also hides that
+   pair from each other's feeds.
 3. **Better pairs per impression can still mean fewer matches.** Elo and Gale-Shapley both show
    pairs with better match odds than random, but their neighbourhoods are symmetric (if A is
    shown B, B is shown A), so they cover fewer distinct pairs. Elo lands below random, and
@@ -93,7 +101,12 @@ Nobody coded the sides' behaviour, but in Hinge mode it emerges anyway. Side A e
 days at the like cap. Side B scrolls further (18 vs. 13 profiles a day), quits from boredom,
 and sends far fewer likes.
 
-The ranker order is the same at 500, 1,000 and 2,000 per side, in both modes.
+The ranker order is the same at 500, 1,000 and 2,000 per side in classroom mode. In Hinge
+mode it holds too, except that the one-sided oracle and random are tied at every size.
+
+Compared with the plan's original defaults (`w` = 0.6 / 0.5, fitness corr 0.4), the more
+looks-driven market makes fewer matches (reciprocal oracle −14% in classroom mode) and
+roughly doubles the share of people with no match (3.0% → 6.8%).
 
 ### Limitations
 

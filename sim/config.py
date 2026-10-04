@@ -67,8 +67,8 @@ class Config:
     like_cap: int = 8  # likes per day; liking back is free. Binds side A on 35% of Hinge days
 
     # Inbox
-    inbox_order: Literal["best", "newest"] = "best"  # "newest" cost reciprocal 10% of matches
-    carry_over: bool = False  # keep unread likes forever. Cost reciprocal another 12%, because a
+    inbox_order: Literal["best", "newest"] = "best"  # "newest" cost reciprocal 14% of matches
+    carry_over: bool = False  # keep unread likes forever. Cost reciprocal another 20%, because a
     # stale like also hides that pair from each other's feeds
 
     # Rankers
