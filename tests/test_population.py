@@ -56,9 +56,10 @@ def test_w_sweep_moves_the_same_people():
 
 
 def test_with_w_keeps_the_side_gap():
-    cfg = with_w(Config(), 0.8)
+    gap = CFG.side_a.w_mean - CFG.side_b.w_mean
+    cfg = with_w(CFG, 0.8)
     assert cfg.side_a.w_mean == 0.8
-    assert cfg.side_b.w_mean == pytest.approx(0.7)
+    assert cfg.side_b.w_mean == pytest.approx(0.8 - gap)
 
 
 def test_days_follow_exposure_targets():

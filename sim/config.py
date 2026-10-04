@@ -33,8 +33,13 @@ class SideConfig:
 # same way, so "type" acted as a second universal score and the w sweep came out flat (Gini of
 # likes received 0.38 at w = 0.1 vs 0.41 at w = 0.9). The two more-is-better weights below
 # keep the same pattern, scaled down 4x, which brings that share to about 18%.
-SIDE_A = SideConfig(w_mean=0.6, like_rate_beta=(2, 3), importance=(1.0, 1.0, 1.0, 0.5, 0.25))
-SIDE_B = SideConfig(w_mean=0.5, like_rate_beta=(4, 36), importance=(1.0, 1.0, 1.0, 0.45, 0.325))
+#
+# Swiping is mostly superficial: in speed-dating data (Fisman et al. 2006) physical
+# attractiveness is the strongest predictor of a "yes", more so for men, and in online dating
+# (Hitsch, Hortaçsu & Ariely 2010) looks matter most. So both sides lean on looks (w > 0.5),
+# side A more than side B. The plan's defaults were 0.6 and 0.5.
+SIDE_A = SideConfig(w_mean=0.75, like_rate_beta=(2, 3), importance=(1.0, 1.0, 1.0, 0.5, 0.25))
+SIDE_B = SideConfig(w_mean=0.6, like_rate_beta=(4, 36), importance=(1.0, 1.0, 1.0, 0.45, 0.325))
 
 
 @dataclass(frozen=True)

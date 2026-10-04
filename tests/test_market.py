@@ -110,7 +110,8 @@ def test_random_ranker_realizes_target_like_rates(side, run):
 
 def test_symmetric_market_gives_symmetric_sides():
     cfg = symmetric(replace(CFG, n_per_side=300))
-    worlds = (build_world(cfg, seed) for seed in range(3))
+    # Zero-match share is noisy per seed (SD ~1.5 points), so average 8 seeds, not 3.
+    worlds = (build_world(cfg, seed) for seed in range(8))
     rows = pd.DataFrame([summarize(w, simulate(w, RandomRanker())) for w in worlds]).mean()
     # Absolute tolerances in each metric's own units (zero_match_pct is in percent).
     tolerance = {
