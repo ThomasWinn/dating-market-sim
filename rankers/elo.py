@@ -36,8 +36,7 @@ class EloRanker(Ranker):
 
     def reset(self, world, rng) -> None:
         super().reset(world, rng)
-        n, start = world.cfg.n_per_side, world.cfg.elo_start
-        self.rating = {s: np.full(n, start) for s in SIDES}
+        self.rating = {s: np.full(world.n(s), world.cfg.elo_start) for s in SIDES}
 
     def observe(self, swipes: Swipes) -> None:
         """Only the person swiped on moves. All of a day's swipes use the morning ratings."""

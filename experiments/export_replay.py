@@ -16,7 +16,7 @@ DATA = Path(__file__).resolve().parent.parent / "viewer" / "data"
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--n", type=int, default=500, help="people per side")
+    ap.add_argument("--n", type=int, default=500, help="average people per side")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=DATA)
     args = ap.parse_args()

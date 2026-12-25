@@ -23,7 +23,7 @@ RANKERS = ["random", "reciprocal_oracle", "gale_shapley"]
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--n", type=int, default=500, help="users per side")
+    parser.add_argument("--n", type=int, default=500, help="average people per side")
     parser.add_argument("--days", type=int, default=30, help="one pick a day, for a month")
     parser.add_argument("--seeds", type=int, default=3)
     parser.add_argument("--workers", type=int, default=None)

@@ -91,7 +91,7 @@ def charts(df, n: int, seeds: int, out: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--n", type=int, default=500, help="users per side")
+    parser.add_argument("--n", type=int, default=500, help="average people per side")
     parser.add_argument("--seeds", type=int, default=3)
     parser.add_argument("--workers", type=int, default=None)
     args = parser.parse_args()

@@ -120,12 +120,13 @@ class SimResult:
 class Market:
     def __init__(self, world: World, ranker: Ranker) -> None:
         self.world, self.cfg, self.ranker = world, world.cfg, ranker
-        n = self.cfg.n_per_side
         self.people = {"a": world.a, "b": world.b}
         self.decides = {"a": world.DA, "b": world.DB}
-        self.seen = {s: np.zeros((n, n), bool) for s in SIDES}  # [viewer, other side]
-        self.matched = np.zeros((n, n), bool)  # [a, b]
-        self.likes_received = {s: np.zeros(n, int) for s in SIDES}
+        self.seen = {
+            s: np.zeros((world.n(s), world.n(OTHER[s])), bool) for s in SIDES
+        }  # [viewer, other side]
+        self.matched = np.zeros((world.a.n, world.b.n), bool)  # [a, b]
+        self.likes_received = {s: np.zeros(world.n(s), int) for s in SIDES}
         self.inbox = {s: Inbox.empty() for s in SIDES}
         self.arriving: dict[str, tuple] = {}  # today's likes, delivered to inboxes tonight
         self.rng = rng_for(world.seed, "ranker")

@@ -60,7 +60,8 @@ def midrank_percentile(x: np.ndarray) -> np.ndarray:
 
 
 def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray, np.ndarray]:
-    """r1 and r2 for every (viewer, candidate) pair, each broadcastable to (n, n)."""
+    """r1 and r2 for every (viewer, candidate) pair, each broadcastable to
+    (n_viewers, n_candidates)."""
     other, zero = OTHER[side], np.zeros((1, 1))
     match ranker.name:
         case "random":
@@ -88,15 +89,16 @@ def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray,
 
 def build_replay(world: World, ranker: Ranker) -> dict:
     """Run the ranker and return everything the viewer needs, ready for JSON."""
-    n, cfg = world.cfg.n_per_side, world.cfg
-    reasons = np.zeros((cfg.days, 2, n, cfg.list_len, 2))  # [day, side, viewer, position]
+    cfg, n = world.cfg, [world.a.n, world.b.n]
+    reasons = np.zeros((cfg.days, 2, max(n), cfg.list_len, 2))  # [day, side, viewer, position]
     lists = ranker.lists
-    rows = np.arange(n)[:, None]
 
     def lists_with_reasons(side, state, eligible, k):
         shown = lists(side, state, eligible, k)
+        rows = np.arange(len(shown))[:, None]
         for i, r in enumerate(_reasons(ranker, side, state)):
-            reasons[state.day, SIDE_ID[side], ..., i] = np.broadcast_to(r, (n, n))[rows, shown]
+            today = np.broadcast_to(r, eligible.shape)[rows, shown]
+            reasons[state.day, SIDE_ID[side], : len(shown), :, i] = today
         return shown
 
     ranker.lists = lists_with_reasons
@@ -138,7 +140,7 @@ def export(
     available = {name: name in replays for name, _, _ in CATALOG}
 
     people = {
-        "n": cfg.n_per_side,
+        "n": [cfg.n_a, cfg.n_b],
         "days": cfg.days,
         "seed": seed,
         "traits": list(TRAITS),

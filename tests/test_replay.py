@@ -14,7 +14,7 @@ from sim.preferences import SIDES, build_world
 from sim.replay import CATALOG, build_replay, export, midrank_percentile
 from sim.runner import RANKERS
 
-CFG = Config(n_per_side=60, days=4)
+CFG = Config(n_a=72, n_b=48, days=4)
 AVAILABLE = [name for name, _, _ in CATALOG if name in RANKERS]
 
 
@@ -118,7 +118,7 @@ def test_recon_reason_is_missing_until_someone_has_liked_anyone(world):
 
 def test_replay_says_which_world_it_came_from(world):
     replay = build_replay(world, RandomRanker())
-    assert (replay["n"], replay["seed"]) == (60, 0)
+    assert (replay["n"], replay["seed"]) == ([72, 48], 0)
 
 
 def test_only_exploring_rankers_have_exploration_slots(world):
@@ -141,12 +141,12 @@ class Broken(Stub):
 def test_people_file_describes_everyone(tmp_path):
     export(tmp_path, CFG, 0, {"random": RandomRanker})
     people = json.loads((tmp_path / "people.json").read_text())
-    assert (people["n"], people["days"], people["seed"]) == (60, 4, 0)
+    assert (people["n"], people["days"], people["seed"]) == ([72, 48], 4, 0)
     assert people["traits"] == list(TRAITS)
     assert [r["name"] for r in people["rankers"] if r["available"]] == ["random"]
-    for s in SIDES:
-        assert np.shape(people["sides"][s]["traits"]) == (60, len(TRAITS))
-        assert len(people["sides"][s]["appeal"]) == 60
+    for s, n in zip(SIDES, (72, 48)):
+        assert np.shape(people["sides"][s]["traits"]) == (n, len(TRAITS))
+        assert len(people["sides"][s]["appeal"]) == n
 
 
 def test_stub_is_unavailable_and_its_old_file_is_removed(tmp_path):

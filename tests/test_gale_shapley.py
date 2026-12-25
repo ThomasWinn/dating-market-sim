@@ -57,7 +57,7 @@ def test_proposers_get_their_best_stable_partner(seed):
 
 
 def test_top_pick_pairs_people_with_each_other():
-    cfg = replace(Config(n_per_side=200, days=5), list_len=1)
+    cfg = replace(Config(n_a=240, n_b=160, days=5), list_len=1)
     res = simulate(build_world(cfg, seed=0), GaleShapleyRanker())
     browse = pd.DataFrame(res.browse)
     for _, day in browse.groupby("day"):

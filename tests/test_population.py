@@ -67,3 +67,8 @@ def test_with_w_keeps_the_side_gap():
 def test_days_follow_exposure_target():
     assert classroom(500).days == 11
     assert classroom(2000).days == 44
+
+
+def test_classroom_size_is_the_average_side():
+    cfg = classroom(500)
+    assert (cfg.n_a, cfg.n_b) == (600, 400)

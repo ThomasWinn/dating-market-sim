@@ -9,8 +9,9 @@ from sim.config import Config, classroom, symmetric
 from sim.market import Inbox, Log, Market, simulate
 from sim.metrics import summarize
 from sim.preferences import build_world
+from sim.runner import RANKERS
 
-CFG = Config(n_per_side=200, days=10)
+CFG = Config(n_a=240, n_b=160, days=10)
 
 
 @pytest.fixture(scope="module")
@@ -51,12 +52,9 @@ def test_reviews_respect_attention_budget(run):
     world, _, _, inbox = run
     reviewed = inbox[inbox.day_reviewed >= 0]
     per_day = reviewed.groupby(["day_reviewed", "side", "recipient"]).size().reset_index(name="k")
-    budget = np.where(
-        per_day.side == 0,
-        world.a.attention[per_day.recipient],
-        world.b.attention[per_day.recipient],
-    )
-    assert (per_day.k <= budget).all()
+    for side, people in enumerate((world.a, world.b)):
+        mine = per_day[per_day.side == side]
+        assert len(mine) and (mine.k <= people.attention[mine.recipient]).all()
 
 
 def test_classroom_reviews_only_yesterdays_likes(run):
@@ -109,7 +107,7 @@ def test_random_ranker_realizes_target_like_rates(side, run):
 
 
 def test_symmetric_market_gives_symmetric_sides():
-    cfg = symmetric(replace(CFG, n_per_side=300))
+    cfg = symmetric(replace(CFG, n_a=300, n_b=300))
     # Zero-match share is noisy per seed (SD ~1.5 points), so average 8 seeds, not 3.
     worlds = (build_world(cfg, seed) for seed in range(8))
     rows = pd.DataFrame([summarize(w, simulate(w, RandomRanker())) for w in worlds]).mean()
@@ -147,3 +145,20 @@ def test_already_matched_likes_dont_use_attention():
     reviewed = log[log.day_reviewed >= 0]
     assert 0 not in set(reviewed.sender)  # the resolved like was dropped, not read
     assert len(reviewed) == budget  # and B0 still read a full budget of other likes
+
+
+@pytest.mark.parametrize("name", RANKERS)
+def test_every_ranker_runs_with_uneven_sides(name):
+    world = build_world(Config(n_a=90, n_b=40, days=4), seed=0)
+    res = simulate(world, RANKERS[name]())
+    assert res.matched.shape == (90, 40)
+    browse = pd.DataFrame(res.browse)
+    for side, viewers, shown in ((0, 90, 40), (1, 40, 90)):
+        mine = browse[browse.side == side]
+        assert mine.viewer.max() < viewers and mine.shown.max() < shown
+    assert summarize(world, res)["matches"] == res.matched.sum() > 0
+
+
+def test_symmetric_evens_out_the_headcount():
+    cfg = symmetric(Config(n_a=600, n_b=400))
+    assert (cfg.n_a, cfg.n_b) == (500, 500)

@@ -1,7 +1,7 @@
 """Every number in the simulator lives here. All defaults are placeholders until calibration.
 
 Asymmetric vs. symmetric is not a switch: it's just per-side numbers. `symmetric(cfg)` copies
-side A onto side B.
+side A onto side B and evens out the headcount.
 """
 
 from dataclasses import dataclass, replace
@@ -43,7 +43,9 @@ SIDE_B = SideConfig(w_mean=0.6, like_rate_beta=(4, 36), importance=(1.0, 1.0, 1.
 
 @dataclass(frozen=True)
 class Config:
-    n_per_side: int = 500
+    # About 60% of Hinge users are men, by third-party estimates (Hinge doesn't publish it).
+    n_a: int = 600  # men
+    n_b: int = 400  # women
     days: int = 12
     side_a: SideConfig = SIDE_A
     side_b: SideConfig = SIDE_B
@@ -81,9 +83,12 @@ def days_for_exposure(n_per_side: int, views_per_day: float, exposure: float) ->
     return max(1, int(exposure * n_per_side / views_per_day))
 
 
-def classroom(n_per_side: int = 500) -> Config:
-    days = days_for_exposure(n_per_side, Config.list_len, CLASSROOM_EXPOSURE)
-    return Config(n_per_side=n_per_side, days=days)
+def classroom(n: int = 500) -> Config:
+    """`n` is the average side: classroom(500) is 1,000 people, 600 men and 400 women."""
+    n_a = round(2 * n * Config.n_a / (Config.n_a + Config.n_b))
+    return Config(
+        n_a=n_a, n_b=2 * n - n_a, days=days_for_exposure(n, Config.list_len, CLASSROOM_EXPOSURE)
+    )
 
 
 def with_w(cfg: Config, a_mean: float) -> Config:
@@ -97,4 +102,5 @@ def with_w(cfg: Config, a_mean: float) -> Config:
 
 
 def symmetric(cfg: Config) -> Config:
-    return replace(cfg, side_b=cfg.side_a)
+    n = (cfg.n_a + cfg.n_b) // 2
+    return replace(cfg, side_b=cfg.side_a, n_a=n, n_b=n)

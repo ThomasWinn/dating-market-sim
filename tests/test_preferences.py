@@ -7,7 +7,7 @@ from sim.population import Side
 from sim.preferences import build_world, like_probs, quantile_thresholds, scores, taste
 
 N = 400
-CFG = Config(n_per_side=N)
+CFG = Config(n_a=N, n_b=N)
 
 
 def test_taste_by_hand():

@@ -10,7 +10,8 @@ from sim.market import simulate
 from sim.metrics import summarize
 from sim.preferences import build_world
 
-CFG = Config(n_per_side=300, days=10)
+CFG = Config(n_a=360, n_b=240, days=10)
+NA, NB = CFG.n_a, CFG.n_b
 
 
 def ready(ranker, world, seed=0):
@@ -19,8 +20,7 @@ def ready(ranker, world, seed=0):
 
 
 def state(world, likes_received=None):
-    n = world.cfg.n_per_side
-    zeros = {"a": np.zeros(n, int), "b": np.zeros(n, int)}
+    zeros = {s: np.zeros(world.n(s), int) for s in "ab"}
     return MarketState(world, day=0, likes_received=likes_received or zeros)
 
 
@@ -59,43 +59,38 @@ def test_elo_applies_a_days_swipes_from_morning_ratings(world):
 
 def test_elo_shows_people_at_a_similar_percentile(world):
     elo = ready(EloRanker(), world)
-    n = CFG.n_per_side
-    elo.rating["a"] = np.arange(n, dtype=float)  # viewer i is at percentile ~ i / n
-    elo.rating["b"] = np.arange(n, dtype=float)[::-1].copy()  # candidate j at ~ (n - 1 - j) / n
-    lists = elo.lists("a", state(world), np.ones((n, n), bool), 10)
+    elo.rating["a"] = np.arange(NA, dtype=float)  # viewer i is at percentile ~ i / NA
+    elo.rating["b"] = np.arange(NB, dtype=float)[::-1].copy()  # candidate j at ~ (NB - 1 - j) / NB
+    lists = elo.lists("a", state(world), np.ones((NA, NB), bool), 10)
     # The 9 ranked slots for viewer 0 (bottom of A) should be the bottom of B (high j).
-    assert set(lists[0, :9]) == set(range(n - 9, n))
+    assert set(lists[0, :9]) == set(range(NB - 9, NB))
 
 
 def test_popularity_breaks_ties_differently_per_viewer(world):
     pop = ready(PopularityRanker(), world)
-    n = CFG.n_per_side
-    lists = pop.lists("a", state(world), np.ones((n, n), bool), 10)
-    assert len({tuple(row) for row in lists[:, :9]}) > n // 2
+    lists = pop.lists("a", state(world), np.ones((NA, NB), bool), 10)
+    assert len({tuple(row) for row in lists[:, :9]}) > NA // 2
 
 
 def test_popularity_shows_most_liked_first(world):
     pop = ready(PopularityRanker(), world)
-    n = CFG.n_per_side
-    received = {"a": np.zeros(n, int), "b": np.arange(n)}  # B person j has j likes
-    lists = pop.lists("a", state(world, received), np.ones((n, n), bool), 10)
-    np.testing.assert_array_equal(lists[:, 0], n - 1)
-    assert set(lists[3, :9]) == set(range(n - 9, n))
+    received = {"a": np.zeros(NA, int), "b": np.arange(NB)}  # B person j has j likes
+    lists = pop.lists("a", state(world, received), np.ones((NA, NB), bool), 10)
+    np.testing.assert_array_equal(lists[:, 0], NB - 1)
+    assert set(lists[3, :9]) == set(range(NB - 9, NB))
 
 
 def test_exploration_fills_every_tenth_slot_at_random(world):
     pop = ready(PopularityRanker(), world)
-    n = CFG.n_per_side
-    received = {"a": np.zeros(n, int), "b": np.arange(n)}
-    lists = pop.lists("a", state(world, received), np.ones((n, n), bool), 10)
+    received = {"a": np.zeros(NA, int), "b": np.arange(NB)}
+    lists = pop.lists("a", state(world, received), np.ones((NA, NB), bool), 10)
     explored = lists[:, 9]
-    assert (explored < n - 9).all()  # never one of the top 9
-    assert len(set(explored)) > n // 2  # and different for different viewers
+    assert (explored < NB - 9).all()  # never one of the top 9
+    assert len(set(explored)) > NB // 2  # and different for different viewers
 
 
 def test_oracles_rank_by_true_probabilities(world):
-    n = CFG.n_per_side
-    eligible = np.ones((n, n), bool)
+    eligible = np.ones((NB, NA), bool)
     one = ready(OneSidedOracle(), world).lists("b", state(world), eligible, 5)
     np.testing.assert_array_equal(one, np.argsort(-world.Q, axis=1)[:, :5])
     rec = ready(ReciprocalOracle(), world).lists("b", state(world), eligible, 5)
@@ -103,8 +98,7 @@ def test_oracles_rank_by_true_probabilities(world):
 
 
 def test_lists_respect_eligibility(world):
-    n = CFG.n_per_side
-    eligible = np.zeros((n, n), bool)
+    eligible = np.zeros((NA, NB), bool)
     eligible[:, :3] = True  # only three candidates left for anyone
     lists = ready(RandomRanker(), world).lists("a", state(world), eligible, 10)
     assert set(np.unique(lists[:, :3])) <= {0, 1, 2}

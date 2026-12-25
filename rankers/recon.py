@@ -69,11 +69,11 @@ class ReconRanker(Ranker):
 
     def reset(self, world, rng) -> None:
         super().reset(world, rng)
-        n, n_bins = world.cfg.n_per_side, world.cfg.recon_bins
+        n_bins = world.cfg.recon_bins
         # Everyone's displayed traits as buckets: bins[s][i, k] = person i's bucket for trait k.
         self.bins = {s: bin_traits(getattr(world, s).traits, n_bins) for s in SIDES}
         # counts[s][i, k, v] = how many of the people i (on side s) liked have trait k in bucket v.
-        self.counts = {s: np.zeros((n, len(TRAITS), n_bins)) for s in SIDES}
+        self.counts = {s: np.zeros((world.n(s), len(TRAITS), n_bins)) for s in SIDES}
 
     def observe(self, swipes: Swipes) -> None:
         """Add one day's likes to self.counts. Called once per day with that day's swipes.

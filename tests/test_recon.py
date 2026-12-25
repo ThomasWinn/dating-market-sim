@@ -14,7 +14,7 @@ from sim.market import simulate
 from sim.metrics import summarize
 from sim.preferences import build_world
 
-CFG = Config(n_per_side=300, days=10)
+CFG = Config(n_a=360, n_b=240, days=10)
 K = len(TRAITS)
 
 
@@ -24,8 +24,7 @@ def ready(ranker, world, seed=0):
 
 
 def state(world):
-    n = world.cfg.n_per_side
-    return MarketState(world, day=0, likes_received={"a": np.zeros(n, int), "b": np.zeros(n, int)})
+    return MarketState(world, day=0, likes_received={s: np.zeros(world.n(s), int) for s in "ab"})
 
 
 @pytest.fixture(scope="module")
@@ -76,7 +75,7 @@ def test_observe_counts_the_buckets_of_everyone_liked(world):
     swipes = Swipes(
         side=rng.integers(0, 2, m),
         swiper=rng.integers(0, 20, m),  # few swipers, so each one likes many people per batch
-        target=rng.integers(0, CFG.n_per_side, m),
+        target=rng.integers(0, CFG.n_b, m),
         liked=rng.random(m) < 0.5,
     )
     recon.observe(swipes)
@@ -112,9 +111,8 @@ def test_scores_need_both_directions(world):
 
 def test_day_zero_lists_differ_between_viewers(world):
     recon = ready(ReconRanker(), world)
-    n = CFG.n_per_side
-    lists = recon.lists("a", state(world), np.ones((n, n), bool), 10)
-    assert len({tuple(row) for row in lists}) > n // 2
+    lists = recon.lists("a", state(world), np.ones((CFG.n_a, CFG.n_b), bool), 10)
+    assert len({tuple(row) for row in lists}) > CFG.n_a // 2
 
 
 def test_recon_runs_in_the_market(world):

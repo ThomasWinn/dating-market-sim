@@ -17,6 +17,7 @@ P and Q, never their size, which is why it can pair people with a low match chan
 import numpy as np
 
 from rankers.base import MarketState, Ranker
+from sim.preferences import OTHER
 
 
 def gale_shapley(
@@ -65,8 +66,9 @@ class GaleShapleyRanker(Ranker):
             allowed = state.eligible["a"] & state.eligible["b"].T
             self.partner = gale_shapley(state.world.P, state.world.Q, allowed)
             self.day = state.day
-        n = len(self.partner)
-        s = np.full((n, n), -np.inf)  # unpaired people get no pick today
+        s = np.full(
+            (state.world.n(side), state.world.n(OTHER[side])), -np.inf
+        )  # unpaired people get no pick today
         a = np.nonzero(self.partner >= 0)[0]
         if side == "a":
             s[a, self.partner[a]] = 1

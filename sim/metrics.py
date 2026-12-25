@@ -32,19 +32,18 @@ def summarize(world, res) -> dict[str, float]:
     dead_like_share      likes never read (where the pair never matched) / likes sent
     s_gini_likes_received  gini(browse likes each person on side s received)
     s_like_rate          likes / profiles viewed while browsing
-    s_exposure           mean over users of (people on the other side seen) / n
+    s_exposure           mean over users of share of the other side seen
     s_u_decile_d         mean matches for the d-th tenth of side s by hidden appeal u
     """
-    n = world.cfg.n_per_side
     m = res.matched
     browse, inbox = res.browse, res.inbox
     matches = {"a": m.sum(axis=1), "b": m.sum(axis=0)}
     # A like "died" if it was never reviewed and the pair never matched anyway.
-    pair_matched = np.where(
-        inbox["side"] == 0,
-        m[inbox["recipient"], inbox["sender"]],
-        m[inbox["sender"], inbox["recipient"]],
-    )
+    to_a = inbox["side"] == 0
+    pair_matched = m[
+        np.where(to_a, inbox["recipient"], inbox["sender"]),
+        np.where(to_a, inbox["sender"], inbox["recipient"]),
+    ]
     dead = (inbox["day_reviewed"] < 0) & ~pair_matched
 
     out = {
@@ -55,7 +54,7 @@ def summarize(world, res) -> dict[str, float]:
     }
     for i, s in enumerate(("a", "b")):
         people = world.a if s == "a" else world.b
-        mine = browse["side"] == i
+        n, mine = people.n, browse["side"] == i
         views, likes = int(mine.sum()), int(browse["liked"][mine].sum())
         received = np.bincount(
             browse["shown"][(browse["side"] == 1 - i) & browse["liked"]], minlength=n

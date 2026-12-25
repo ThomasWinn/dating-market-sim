@@ -136,22 +136,24 @@ class World:
     DA: np.ndarray  # (n_a, n_b) bool: A would like B
     DB: np.ndarray  # (n_b, n_a) bool: B would like A
 
+    def n(self, side: str) -> int:
+        return self.a.n if side == "a" else self.b.n
+
     def probs(self, side: str) -> np.ndarray:
         """Like chances oriented [viewer on `side`, candidate on the other side]."""
         return self.P if side == "a" else self.Q
 
 
 def build_world(cfg: Config, seed: int) -> World:
-    n = cfg.n_per_side
-    a = make_side(cfg.side_a, cfg, n, rng_for(seed, "pop_a"))
-    b = make_side(cfg.side_b, cfg, n, rng_for(seed, "pop_b"))
+    a = make_side(cfg.side_a, cfg, cfg.n_a, rng_for(seed, "pop_a"))
+    b = make_side(cfg.side_b, cfg, cfg.n_b, rng_for(seed, "pop_b"))
 
     # One-off chemistry, shared: if A and B click, it shows up in both directions.
-    chemistry = rng_for(seed, "chemistry").normal(0, cfg.chemistry_sd, (n, n))
+    chemistry = rng_for(seed, "chemistry").normal(0, cfg.chemistry_sd, (a.n, b.n))
     P = like_probs(a, b, chemistry, cfg.temp)
     Q = like_probs(b, a, chemistry.T, cfg.temp)
 
     rng = rng_for(seed, "decisions")
-    DA = rng.random((n, n)) < P
-    DB = rng.random((n, n)) < Q
+    DA = rng.random(P.shape) < P
+    DB = rng.random(Q.shape) < Q
     return World(cfg, seed, a, b, P, Q, DA, DB)

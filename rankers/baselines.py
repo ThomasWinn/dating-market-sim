@@ -13,8 +13,7 @@ class RandomRanker(Ranker):
     name = "random"
 
     def scores(self, side: str, state: MarketState) -> np.ndarray:
-        n = state.world.cfg.n_per_side
-        return self.rng.random((n, n))
+        return self.rng.random((state.world.n(side), state.world.n(OTHER[side])))
 
 
 class PopularityRanker(Ranker):
@@ -26,7 +25,7 @@ class PopularityRanker(Ranker):
 
     def scores(self, side: str, state: MarketState) -> np.ndarray:
         received = state.likes_received[OTHER[side]]
-        return received[None, :] + self.rng.random((len(received), len(received)))
+        return received[None, :] + self.rng.random((state.world.n(side), len(received)))
 
 
 class OneSidedOracle(Ranker):
