@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dating market simulator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <!-- Shown until main.js has something to draw, so it also covers a page that can't start. -->
+    <section id="message">
+      <h1>Dating market simulator</h1>
+      <p id="message-text">
+        Loading the saved runs. If this message stays, there's nothing to load yet, or the page was
+        opened as a file.
+      </p>
+      <div id="message-help">
+        <p>Run these from the project folder, then open <a href="http://localhost:8000">localhost:8000</a>:</p>
+        <pre>uv run python experiments/export_replay.py
+python3 -m http.server --directory viewer 8000</pre>
+        <p>You also need to be online: the 3D library loads from the web.</p>
+      </div>
+    </section>
+
+    <main id="app" hidden>
+      <header>
+        <div>
+          <h1>Same people, two ranking algorithms</h1>
+          <p>
+            Each figure is a person: <b class="men">blue men</b>, <b class="women">pink women</b>. The
+            most appealing stand in the middle. Dark means no match yet; brighter means more matches.
+          </p>
+        </div>
+        <ul class="legend">
+          <li><i class="line like"></i>like</li>
+          <li><i class="line match"></i>match</li>
+          <li><i class="dot"></i>like nobody read</li>
+        </ul>
+      </header>
+
+      <div class="controls">
+        <button id="play" type="button">Play</button>
+        <span id="day"></span>
+        <input id="timeline" type="range" min="0" step="0.01" value="0" aria-label="Day" />
+        <label>Speed
+          <select id="speed">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="stage">
+        <div class="market">
+          <div class="heads">
+            <div class="head">
+              <select aria-label="Left algorithm"></select>
+              <p class="blurb"></p>
+            </div>
+            <div class="head">
+              <select aria-label="Right algorithm"></select>
+              <p class="blurb"></p>
+            </div>
+          </div>
+          <canvas id="scene"></canvas>
+          <div class="heads">
+            <dl class="stats"></dl>
+            <dl class="stats"></dl>
+          </div>
+        </div>
+        <aside id="card" hidden aria-label="Selected person"></aside>
+      </div>
+
+      <footer>
+        Everyone here is simulated. Lines show a sample of likes; the numbers count all of them.
+        Click a person to follow them. Drag to turn, scroll to zoom.
+      </footer>
+    </main>
+  </body>
+</html>

@@ -61,9 +61,22 @@ This is the plan's "classroom mode": simple, controlled rules. A more realistic 
 | One-sided oracle | who you'd like most (true `P`) |
 | Reciprocal oracle | who you'd most likely match with (true `P × Q`) |
 | Gale-Shapley | one stable-matching partner a day (a top pick) |
+| RECON | people who fit the type you've liked so far, and whose type you fit |
 
 The oracles read the true preferences. They're reference points, not something an app could
 run.
+
+## Watch it run
+
+A browser page replays any two rankers side by side on the same people, so you can see where the
+likes go, who gets no matches, and why each person was shown.
+
+```
+uv run python experiments/export_replay.py
+python3 -m http.server --directory viewer 8000
+```
+
+Then open <http://localhost:8000>.
 
 ## Phase 1 results
 
