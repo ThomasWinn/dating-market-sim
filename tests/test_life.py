@@ -171,6 +171,9 @@ def test_life_summary_counts_people(run):
     new_a, new_b = life.joined["a"] > 0, life.joined["b"] > 0
     got = new_a[life.chats["a"][late]].sum() + new_b[life.chats["b"][late]].sum()
     assert row["newcomer_matches"] == pytest.approx(got / (new_a.sum() + new_b.sum()))
+    first = life.chats["day"] == CFG.life.join_day + 1
+    got_first = new_a[life.chats["a"][first]].sum() + new_b[life.chats["b"][first]].sum()
+    assert row["newcomer_first_day"] == pytest.approx(got_first / (new_a.sum() + new_b.sum()))
     regular = 2 * late.sum() - got
     assert row["regular_matches"] == pytest.approx(regular / ((~new_a).sum() + (~new_b).sum()))
 

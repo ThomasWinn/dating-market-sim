@@ -43,6 +43,8 @@ def summarize(world, res) -> dict[str, float]:
     couples              pairs who swapped numbers and left
     s_quit_pct           100 · share of side s who gave up
     newcomer_matches     matches per newcomer from the day after they joined
+    newcomer_first_day   matches per newcomer from the likes of their first day alone, when a
+                         ranker has nothing but their profile to go on
     regular_matches      matches per other person over the same days
     """
     m = res.matched
@@ -90,15 +92,19 @@ def summarize(world, res) -> dict[str, float]:
 def life_summary(life) -> dict[str, float]:
     chats, new = life.chats, {s: life.joined[s] > 0 for s in ("a", "b")}
     # Newcomers' first possible match is the day after they join. Count everyone from there.
-    late = chats["day"] > life.cfg.join_day
-    got = {s: np.bincount(chats[s][late], minlength=len(new[s])) for s in new}
+    start = life.cfg.join_day + 1
     is_new = np.concatenate([new["a"], new["b"]])
-    got = np.concatenate([got["a"], got["b"]])
+
+    def per_person(when: np.ndarray) -> np.ndarray:
+        return np.concatenate([np.bincount(chats[s][when], minlength=len(new[s])) for s in new])
+
+    got, first = per_person(chats["day"] >= start), per_person(chats["day"] == start)
     return {
         "chats": int(chats["talked"].sum()),
         "couples": int(chats["couple"].sum()),
         "a_quit_pct": 100 * float((life.why["a"] == QUIT).mean()),
         "b_quit_pct": 100 * float((life.why["b"] == QUIT).mean()),
         "newcomer_matches": float(got[is_new].mean()) if is_new.any() else 0.0,
+        "newcomer_first_day": float(first[is_new].mean()) if is_new.any() else 0.0,
         "regular_matches": float(got[~is_new].mean()),
     }
