@@ -14,6 +14,7 @@ const OUTCOMES = {
   matched: "Matched",
 };
 
+const percent = (x) => `${Math.round(100 * x)}%`;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -97,6 +98,10 @@ function start(people, picks, replays) {
         el("span", { textContent: `${other} ${s.id + 1}` }),
         el("span", { textContent: OUTCOMES[s.outcome] }),
         el("span", { className: "muted", textContent: s.reason }),
+        el("span", {
+          className: "muted",
+          textContent: `Profile fit ${percent(s.profileFit)}, hidden fit ${percent(s.hiddenFit)}`,
+        }),
       );
     return [
       el("h3", { textContent: info[replay.ranker].label }),
@@ -115,6 +120,9 @@ function start(people, picks, replays) {
     const { key, one, many } = SIDES[selected.side];
     const { appeal, traits } = people.sides[key];
     const level = (x) => (x < 1 / 3 ? "low" : x < 2 / 3 ? "medium" : "high");
+    const [youngest, oldest] = people.age_range;
+    const describe = (name, x) =>
+      name === "age" ? Math.round(youngest + x * (oldest - youngest)) : level(x);
     const close = el("button", { type: "button", textContent: "Close", onclick: () => select(null) });
     // The same algorithm in both panels has the same history, so list it once.
     const sections = [...new Set(shown)].flatMap((replay) => historySection(replay, day));
@@ -133,10 +141,16 @@ function start(people, picks, replays) {
             "div",
             {},
             el("dt", { textContent: name }),
-            el("dd", { textContent: level(traits[selected.id][k]) }),
+            el("dd", { textContent: describe(name, traits[selected.id][k]) }),
           ),
         ),
       ),
+      el("p", {
+        className: "muted note",
+        textContent:
+          "Fit compares each person shown with everyone else: 100% suits this person's type best. " +
+          "Hidden fit is a vibe no profile shows, so an algorithm can only pick it up from likes.",
+      }),
       ...sections,
     );
     card.scrollTop = scroll;

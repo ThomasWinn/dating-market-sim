@@ -7,10 +7,10 @@ from rankers.base import Ranker
 from rankers.baselines import PopularityRanker, RandomRanker, ReciprocalOracle
 from rankers.elo import EloRanker
 from rankers.recon import ReconRanker
-from sim.config import TRAITS, Config
+from sim.config import AGE_RANGE, TRAITS, Config
 from sim.market import simulate
 from sim.metrics import summarize
-from sim.preferences import SIDES, build_world
+from sim.preferences import OTHER, SIDES, build_world, hidden_fit, visible_fit
 from sim.replay import CATALOG, build_replay, export, midrank_percentile
 from sim.runner import RANKERS
 
@@ -121,6 +121,16 @@ def test_replay_says_which_world_it_came_from(world):
     assert (replay["n"], replay["seed"]) == ([72, 48], 0)
 
 
+def test_every_profile_shown_says_how_well_it_fits(world):
+    b = columns(build_replay(world, RandomRanker()))
+    for side in (0, 1):
+        viewers, others = (getattr(world, s) for s in (SIDES[side], OTHER[SIDES[side]]))
+        i = np.flatnonzero(b["side"] == side)[7]
+        for column, fit in (("profile_fit", visible_fit), ("hidden_fit", hidden_fit)):
+            row = fit(viewers, others)[b["viewer"][i]]
+            assert b[column][i] == pytest.approx((row <= row[b["shown"][i]]).mean(), abs=0.02)
+
+
 def test_only_exploring_rankers_have_exploration_slots(world):
     assert build_replay(world, PopularityRanker())["explore_slots"] == [9]
     assert build_replay(world, RandomRanker())["explore_slots"] == []
@@ -143,6 +153,7 @@ def test_people_file_describes_everyone(tmp_path):
     people = json.loads((tmp_path / "people.json").read_text())
     assert (people["n"], people["days"], people["seed"]) == ([72, 48], 4, 0)
     assert people["traits"] == list(TRAITS)
+    assert people["age_range"] == list(AGE_RANGE)
     assert [r["name"] for r in people["rankers"] if r["available"]] == ["random"]
     for s, n in zip(SIDES, (72, 48)):
         assert np.shape(people["sides"][s]["traits"]) == (n, len(TRAITS))

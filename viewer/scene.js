@@ -193,11 +193,12 @@ function createPanel(positions, n) {
   const crowds = positions.map(createCrowd);
   crowds.flat().forEach((mesh) => scene.add(mesh));
 
-  // Capacity: a selected person receives at most n likes a day and sends far fewer. The whole
-  // market sends at most 10 (a full list) x 2n, and each like ends as at most one match or fall.
-  const likes = createArcs(Math.max(MAX_LIKES, 2 * n), { width: 1.6, travel: 1, opacity: 0.75, life: 0.45 });
-  const matches = createArcs(20 * n, { width: 1.8, travel: 0, opacity: 0.6, life: 0.18 });
-  const falling = createFalling(20 * n);
+  // Capacity: a selected person receives at most one like a day from each person on the other side,
+  // and sends far fewer. The whole market sends at most 10 (a full list) each, and each like ends
+  // as at most one match or fall.
+  const likes = createArcs(Math.max(MAX_LIKES, n[0] + n[1]), { width: 1.6, travel: 1, opacity: 0.75, life: 0.45 });
+  const matches = createArcs(10 * (n[0] + n[1]), { width: 1.8, travel: 0, opacity: 0.6, life: 0.18 });
+  const falling = createFalling(10 * (n[0] + n[1]));
   scene.add(likes.mesh, matches.mesh, falling.mesh);
   return { scene, crowds, likes, matches, falling, replay: null, drawn: null };
 }
@@ -212,7 +213,9 @@ export function createScene(canvas, people) {
   controls.minDistance = 8;
   controls.maxDistance = 160;
 
-  const positions = ["a", "b"].map((s, side) => crowdLayout(people.sides[s].appeal, side));
+  const positions = ["a", "b"].map((s, side) => 
+    crowdLayout(people.sides[s].appeal, side, Math.max(...people.n)),
+  );
   const panels = [createPanel(positions, people.n), createPanel(positions, people.n)];
   const white = new THREE.Color(0xffffff);
   let selected = null;
@@ -229,7 +232,7 @@ export function createScene(canvas, people) {
     const counts = matchCounts(panel.replay, day);
     const color = new THREE.Color();
     panel.crowds.forEach((parts, side) => {
-      for (let i = 0; i < people.n; i++) {
+      for (let i = 0; i < people.n[side]; i++) {
         // A clear step between nobody and somebody: "who got left out" is the point.
         const share = Math.min(1, counts[side][i] / fullBrightness);
         let brightness = share ? 0.3 + 0.7 * share : 0.06;
@@ -262,7 +265,7 @@ export function createScene(canvas, people) {
     let best = null;
     let bestDistance = CLICK_RADIUS;
     positions.forEach((xyz, side) => {
-      for (let id = 0; id < people.n; id++) {
+      for (let id = 0; id < people.n[side]; id++) {
         p.set(xyz[3 * id], 0.6, xyz[3 * id + 2]).project(camera);
         const d = Math.hypot(((p.x + 1) / 2) * half - inPanel, ((1 - p.y) / 2) * height - y);
         if (p.z < 1 && d < bestDistance) [best, bestDistance] = [{ side, id }, d];

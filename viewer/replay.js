@@ -1,18 +1,19 @@
 // Everything the page shows, worked out from an exported run. Every function here depends only
 // on (replay, day), so moving the timeline in any direction gives the same answer.
 //
-// Sides are 0 (men, side A) and 1 (women, side B). Timeline days run 0..days: on each day people
+// Sides are 0 (men, side A) and 1 (women, side B), and n is how many people each side has. Timeline days run 0..days: on each day people
 // first review yesterday's likes, then browse. The last day is review only.
 
 const GOLDEN_ANGLE = 2.39996;
-const pairKey = (n, side, id, otherId) => (side === 0 ? id * n + otherId : otherId * n + id);
+const pairKey = (n, side, id, otherId) =>
+  side === 0 ? id * n[1] + otherId : otherId * n[1] + id;
 
 // Adds per-day events to an exported <ranker>.json. A like or match is {side, from, to}, where
 // `side` and `from` are the person who sent the like.
 export function indexReplay(raw, people) {
   const { n, days } = people;
   const { browse, inbox } = raw;
-  if (raw.n !== n || raw.seed !== people.seed) {
+  if (String(raw.n) !== String(n) || raw.seed !== people.seed) {
     throw new Error(`${raw.ranker} comes from a different export than people.json`);
   }
   const perDay = () => Array.from({ length: days + 1 }, () => []);
@@ -49,7 +50,7 @@ export function indexReplay(raw, people) {
 }
 
 export function matchCounts(replay, day) {
-  const counts = [new Uint16Array(replay.n), new Uint16Array(replay.n)];
+  const counts = replay.n.map((size) => new Uint16Array(size));
   for (const { side, from, to } of replay.matchesByDay.slice(0, day + 1).flat()) {
     counts[side][from]++;
     counts[1 - side][to]++;
@@ -70,7 +71,7 @@ export function statsThrough(replay, day) {
 
   return {
     matches: replay.matchesByDay.slice(0, day + 1).flat().length,
-    zeroMatchPct: (100 * unmatched) / (2 * replay.n),
+    zeroMatchPct: (100 * unmatched) / (replay.n[0] + replay.n[1]),
     unreadPct: due ? (100 * unread) / due : 0,
   };
 }
@@ -103,6 +104,8 @@ export function personHistory(replay, side, id, day) {
         browse.r2[i],
         replay.explore_slots.includes(position),
       ),
+      profileFit: browse.profile_fit[i],
+      hiddenFit: browse.hidden_fit[i],
     });
   });
 
@@ -147,7 +150,7 @@ export function reasonText(ranker, r1, r2, isExploration) {
     case "one_sided_oracle":
       return `${pct(r1)} chance you like them`;
     case "reciprocal_oracle":
-      return `${pct(r1)} chance you like them × ${pct(r2)} they like you = ${pct(r1 * r2)}`;
+      return `${pct(r1)} chance you like them × ${pct(r2)} they like you back = ${pct(r1 * r2)}`;
   }
   throw new Error(`No reason text for ${ranker}`);
 }
@@ -158,12 +161,13 @@ export function sampleLikes(likes, max) {
   return Array.from({ length: max }, (_, i) => likes[Math.floor((i * likes.length) / max)]);
 }
 
-// x, y, z per person: a sunflower spiral with the most appealing person in the middle. Above 500
-// people a side it packs tighter, so the crowds stay the same size and don't overlap.
-export function crowdLayout(appeal, side) {
+// x, y, z per person: a sunflower spiral with the most appealing person in the middle. Both
+// crowds pack equally tightly, so the side with more people takes more room. When the larger side
+// has over 500 people they pack tighter, so the crowds still fit and don't overlap.
+export function crowdLayout(appeal, side, largestSide) {
   const order = appeal.map((_, i) => i).sort((i, j) => appeal[j] - appeal[i]);
   const xyz = new Float32Array(3 * appeal.length);
-  const spacing = 0.55 * Math.min(1, Math.sqrt(500 / appeal.length));
+  const spacing = 0.55 * Math.min(1, Math.sqrt(500 / largestSide));
   order.forEach((person, k) => {
     const radius = spacing * Math.sqrt(k);
     xyz[3 * person] = (side === 0 ? -16 : 16) + radius * Math.cos(k * GOLDEN_ANGLE);

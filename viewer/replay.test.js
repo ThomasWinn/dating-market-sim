@@ -13,18 +13,17 @@ import {
   statsThrough,
 } from "./replay.js";
 
-// Two people per side, two days, then the review-only day 2.
+// Two men and three women, two days, then the review-only day 2. Nothing ever happens to B2.
 // Day 0: A0 likes B0. A1 likes B0. B1 is shown A0 and passes.
 // Day 1: B0 reads A0's like and likes back (a match). A1's like goes unread. A0 likes B1.
 // Day 2: B1 reads A0's like and declines.
 const PEOPLE = {
-  n: 2,
+  n: [2, 3],
   days: 2,
   seed: 0,
-  sides: { a: { appeal: [0.75, 0.25] }, b: { appeal: [0.75, 0.25] } },
 };
 const raw = () => ({
-  n: 2,
+  n: [2, 3],
   seed: 0,
   ranker: "popularity",
   explore_slots: [9],
@@ -37,6 +36,8 @@ const raw = () => ({
     liked: [1, 1, 0, 1],
     r1: [3, 3, 1, 0],
     r2: [0, 0, 0, 0],
+    profile_fit: [0.9, 0.5, 0.5, 0.1],
+    hidden_fit: [0.2, 0.5, 0.5, 0.8],
   },
   inbox: {
     side: [1, 1, 1],
@@ -69,29 +70,30 @@ test("events land on the day they happen", () => {
 test("counters on each day", () => {
   const r = replay();
   assertStats(statsThrough(r, 0), 0, 100, 0);
-  assertStats(statsThrough(r, 1), 1, 50, 50);
-  assertStats(statsThrough(r, 2), 1, 50, 100 / 3);
+  assertStats(statsThrough(r, 1), 1, 60, 50);
+  assertStats(statsThrough(r, 2), 1, 60, 100 / 3);
 });
 
 test("going back a day leaves nothing behind", () => {
   const r = replay();
   statsThrough(r, 2);
-  assertStats(statsThrough(r, 1), 1, 50, 50);
-  assert.deepEqual(matchCounts(r, 2).map((c) => [...c]), [[1, 0], [1, 0]]);
-  assert.deepEqual(matchCounts(r, 0).map((c) => [...c]), [[0, 0], [0, 0]]);
+  assertStats(statsThrough(r, 1), 1, 60, 50);
+  assert.deepEqual(matchCounts(r, 2).map((c) => [...c]), [[1, 0], [1, 0, 0]]);
+  assert.deepEqual(matchCounts(r, 0).map((c) => [...c]), [[0, 0], [0, 0, 0]]);
 });
 
 test("an unread like doesn't count as unread if the pair matched anyway", () => {
   // Both like each other on day 0. A reads first and matches; B's copy is never reviewed.
   const r = indexReplay(
     {
-      n: 2,
+      n: [2, 3],
       seed: 0,
       ranker: "random",
       explore_slots: [],
       browse: {
         day: [0, 0], side: [0, 1], viewer: [0, 0], shown: [0, 0],
         position: [0, 0], liked: [1, 1], r1: [0, 0], r2: [0, 0],
+        profile_fit: [0, 0], hidden_fit: [0, 0],
       },
       inbox: {
         side: [0, 1], recipient: [0, 0], sender: [0, 0],
@@ -100,7 +102,7 @@ test("an unread like doesn't count as unread if the pair matched anyway", () => 
     },
     PEOPLE,
   );
-  assertStats(statsThrough(r, 1), 1, 50, 0);
+  assertStats(statsThrough(r, 1), 1, 60, 0);
   assert.deepEqual(r.expiredByDay[1], []);
   for (const side of [0, 1]) {
     const seen = personHistory(r, side, 0, 1).days[0].shown[0];
@@ -117,6 +119,8 @@ test("a person's history, by day", () => {
       position: 0,
       outcome: "matched",
       reason: "3 people had liked them by that morning",
+      profileFit: 0.9,
+      hiddenFit: 0.2,
     },
   ]);
   assert.equal(h.matches, 1);
@@ -158,7 +162,7 @@ test("reasons in plain words", () => {
     ["popularity", 1, 0, "1 person had liked them by that morning"],
     ["popularity", 0, 0, "0 people had liked them by that morning"],
     ["elo", 0.81, 0.79, "Similar ratings: you're at 81%, they're at 79%"],
-    ["reciprocal_oracle", 0.5, 0.2, "50% chance you like them × 20% they like you = 10%"],
+    ["reciprocal_oracle", 0.5, 0.2, "50% chance you like them × 20% they like you back = 10%"],
     ["one_sided_oracle", 0.5, 0, "50% chance you like them"],
     ["recon", 0.4, 0.1, "They fit your type 40%, you fit theirs 10%: 16% combined"],
     ["recon", 0, 0, "They fit your type 0%, you fit theirs 0%: 0% combined"],
@@ -183,7 +187,7 @@ test("only the exploration slot is labelled as one", () => {
 test("the most appealing person stands in the middle of their crowd", () => {
   const dist = (xyz, i, cx) => Math.hypot(xyz[3 * i] - cx, xyz[3 * i + 2]);
   for (const [side, cx] of [[0, -16], [1, 16]]) {
-    const xyz = crowdLayout([0.1, 0.9, 0.5], side);
+    const xyz = crowdLayout([0.1, 0.9, 0.5], side, 3);
     assert.ok(dist(xyz, 1, cx) < dist(xyz, 2, cx));
     assert.ok(dist(xyz, 2, cx) < dist(xyz, 0, cx));
   }
@@ -192,15 +196,21 @@ test("the most appealing person stands in the middle of their crowd", () => {
 test("crowds of any size stay apart and in view", () => {
   for (const n of [500, 2000]) {
     const appeal = Array.from({ length: n }, (_, i) => i / n);
-    const xs = [0, 1].map((side) => [...crowdLayout(appeal, side)].filter((_, i) => i % 3 === 0));
+    const xs = [0, 1].map((side) => [...crowdLayout(appeal, side, n)].filter((_, i) => i % 3 === 0));
     assert.ok(Math.max(...xs[0]) < -3 && Math.min(...xs[1]) > 3, `${n} per side overlap`);
     assert.ok(Math.min(...xs[0]) > -30 && Math.max(...xs[1]) < 30, `${n} per side out of view`);
   }
 });
 
+test("the smaller side makes a smaller crowd, packed just as tightly", () => {
+  const width = (n, largest) =>
+    Math.max(...crowdLayout(Array.from({ length: n }, (_, i) => i / n), 1, largest)) - 16;
+  assert.ok(Math.abs(width(800, 1200) / width(1200, 1200) - Math.sqrt(800 / 1200)) < 0.02);
+});
+
 test("a run from a different export is refused", () => {
   assert.throws(() => indexReplay({ ...raw(), seed: 1 }, PEOPLE), /different export/);
-  assert.throws(() => indexReplay({ ...raw(), n: 3 }, PEOPLE), /different export/);
+  assert.throws(() => indexReplay({ ...raw(), n: [3, 2] }, PEOPLE), /different export/);
 });
 
 test("sampling is capped, even and repeatable", () => {

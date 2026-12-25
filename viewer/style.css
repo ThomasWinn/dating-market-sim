@@ -82,6 +82,7 @@ header p, footer, .blurb { color: var(--muted); }
 #card .traits { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin-top: 8px; }
 #card .traits div { display: flex; justify-content: space-between; }
 #card .traits dt { color: var(--muted); }
+#card .note { margin-top: 10px; }
 #card ol { list-style: none; }
 #card li { padding: 4px 0; display: grid; grid-template-columns: 22px 1fr auto; }
 #card li .muted { grid-column: 2 / -1; font-weight: 400; }

@@ -13,6 +13,9 @@ x is the viewer and y is the person shown:
 
 RECON knows nobody's type until their first like. Its reason for that direction is None.
 
+profile_fit and hidden_fit say how well y suits x's type, as a percentile among everyone x could
+see: 1 is the best. Both are the truth from the simulator, so they show what a ranker missed.
+
 Recording never draws from the ranker's random generator, so a recorded run is identical to an
 unrecorded one.
 """
@@ -24,10 +27,18 @@ import numpy as np
 
 from rankers.base import MarketState, Ranker, exploration_slots
 from rankers.recon import compatibility, preference_profiles
-from sim.config import TRAITS, Config
+from sim.config import AGE_RANGE, TRAITS, Config
 from sim.market import simulate
 from sim.metrics import summarize
-from sim.preferences import OTHER, SIDE_ID, SIDES, World, build_world
+from sim.preferences import (
+    OTHER,
+    SIDE_ID,
+    SIDES,
+    World,
+    build_world,
+    hidden_fit,
+    visible_fit,
+)
 from sim.runner import RANKERS
 
 # (name, label, blurb), in the order the viewer's picker lists them.
@@ -57,6 +68,15 @@ def midrank_percentile(x: np.ndarray) -> np.ndarray:
     """(count below + half the count equal, itself included) / n. Ties share one percentile."""
     s = np.sort(x)
     return (np.searchsorted(s, x, "left") + np.searchsorted(s, x, "right")) / (2 * len(x))
+
+
+def _fit_percentiles(world: World, fit) -> dict[str, np.ndarray]:
+    """[viewer, candidate] per side: the candidate's percentile in that viewer's row."""
+    out = {}
+    for s in SIDES:
+        x = fit(getattr(world, s), getattr(world, OTHER[s]))
+        out[s] = (np.argsort(np.argsort(x, axis=1), axis=1) + 0.5) / x.shape[1]
+    return out
 
 
 def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray, np.ndarray]:
@@ -107,6 +127,13 @@ def build_replay(world: World, ranker: Ranker) -> dict:
     b = res.browse
     r = reasons[b["day"], b["side"], b["viewer"], b["position"]].round(4)
     r1, r2 = np.where(np.isnan(r), None, r).T.tolist()  # JSON has no NaN
+    fits = {}
+    for name, fit in (("profile_fit", visible_fit), ("hidden_fit", hidden_fit)):
+        pct, shown_fit = _fit_percentiles(world, fit), np.zeros(len(b["day"]))
+        for s in SIDES:
+            mine = b["side"] == SIDE_ID[s]
+            shown_fit[mine] = pct[s][b["viewer"][mine], b["shown"][mine]]
+        fits[name] = shown_fit.round(2).tolist()
     summary = summarize(world, res)
     return {
         "ranker": ranker.name,
@@ -116,7 +143,7 @@ def build_replay(world: World, ranker: Ranker) -> dict:
         "explore_slots": exploration_slots(cfg.list_len, cfg.explore_frac)
         if ranker.explore
         else [],
-        "browse": {k: v.astype(int).tolist() for k, v in b.items()} | {"r1": r1, "r2": r2},
+        "browse": {k: v.astype(int).tolist() for k, v in b.items()} | {"r1": r1, "r2": r2} | fits,
         "inbox": {k: v.astype(int).tolist() for k, v in res.inbox.items()},
     }
 
@@ -144,6 +171,7 @@ def export(
         "days": cfg.days,
         "seed": seed,
         "traits": list(TRAITS),
+        "age_range": list(AGE_RANGE),
         "rankers": [
             {"name": name, "label": label, "blurb": blurb, "available": available[name]}
             for name, label, blurb in CATALOG
