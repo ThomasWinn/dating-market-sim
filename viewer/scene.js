@@ -8,6 +8,7 @@ import { COUPLE, QUIT } from "./replay.js";
 import { FACE, MORNING, clamp, ease, farScale, inTheWay, liftAt, presence, sink } from "./stage.js";
 
 const MINI = 0.46; // size of a like next to a person
+const SIMPLE = 45; // people farther away than this are drawn with fewer details
 const color = (hex) => new THREE.Color(hex);
 const COLOR = [color(0x2f86f6), color(0xff4f9e)];
 const PALE = [color(0xa9bede), color(0xe3b1c8)];
@@ -45,6 +46,7 @@ export function createScene(canvas, spots) {
   const total = spots[0].length + spots[1].length;
   const small = character(7);
   const crowd = new Batch(scene, character(14), painted(), total);
+  const farCrowd = new Batch(scene, small, painted(), total); // a simpler shape, too far away to tell
   const likes = new Batch(scene, small, painted({ transparent: true, opacity: 0.72 }), 9000);
   const partners = new Batch(scene, small, painted(), 4000);
   const hearts = new Batch(scene, heart(), plastic(), 2 * total);
@@ -53,7 +55,7 @@ export function createScene(canvas, spots) {
   const bubbles = new Batch(scene, bubble(), painted(), 1500);
   const shadows = new Batch(scene, new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), softShadow(), 14000);
   shadows.mesh.renderOrder = -1;
-  const batches = [crowd, likes, partners, hearts, crowns, sprouts, bubbles, shadows];
+  const batches = [crowd, farCrowd, likes, partners, hearts, crowns, sprouts, bubbles, shadows];
   const marker = new THREE.Mesh(
     new THREE.RingGeometry(0.8, 0.95, 40).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: 0x6a4fd8 }),
@@ -109,10 +111,10 @@ export function createScene(canvas, spots) {
         size *= 1 - 0.7 * is.move;
         hearts.add(x, y + 2.4 * size, z, faceCamera(x, z), 0.7 * size, 1, RED);
       }
-      crowd.add(x, y, z, FACE[side], size, stretch, tint);
-      if (run.life?.joined[side][id] > 0) sprouts.add(x, y + 1.72 * size, z, FACE[side], 1.25 * size, 1, GREEN);
+      (away > SIMPLE ? farCrowd : crowd).add(x, y, z, FACE[side], size, stretch, tint);
+      if (run.life?.joined[side][id] > 0) sprouts.add(x, y + 1.72 * size * stretch, z, FACE[side], 1.25 * size, 1, GREEN);
       if (is.why !== COUPLE) shadows.add(x, 0.01, z, 0, 0.95 * size, 1, WHITE);
-      heads[side].set(id, y + 1.75 * size);
+      heads[side].set(id, y + 1.75 * size * stretch);
     }));
 
     // ---------- likes and matches ----------
@@ -202,7 +204,7 @@ export function createScene(canvas, spots) {
       put(partners, m, px, py, pz, FACE[side], s, bob, quiet ? PALE[1 - side] : COLOR[1 - side]);
       if (m.talked) {
         const pop = ease(clamp((f - 0.22) / 0.04));
-        if (pop) bubbles.add(px + 0.15, py + 1.1 * scale, pz, faceCamera(px, pz), 0.62 * pop * scale, 1, WHITE);
+        if (pop) bubbles.add(px + 0.15, py + 1.25 * scale, pz, faceCamera(px, pz), 0.95 * pop * scale, 1, WHITE);
       }
     };
     const toSide = 1 - m.side;

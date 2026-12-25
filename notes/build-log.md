@@ -777,3 +777,25 @@ numbers use seeds 0 and up. Results are in the README.
 
 **Plan's guess vs. result:** the plan expected the two-tower to win on newcomers and asked whether the best
 offline score makes the most matches. It does win on newcomers. Offline scores didn't pick the winner.
+
+## Step 16: Real life, and a 3D page to watch it
+
+**What:** `sim/life.py` adds people joining late, conversations, couples leaving and people giving up. The 3D
+page became the main viewer, with search, a results panel, each person's matches under every algorithm, and a
+tour. Design: `docs/superpowers/specs/2026-12-26-3d-viewer-and-real-life-design.md`. Results are in the README.
+
+**Nothing old changed.** Life is off by default. All 14 rankers' runs were fingerprinted before and after,
+and they're identical.
+
+**What went wrong on the way:**
+- **Conversations came out at 10.8% instead of 13.5%.** The rate was tuned over matches where the man liked first,
+  and left out the ones where the woman did. A test on the finished rate caught it.
+- **The page went blank for a moment.** It lowers its sharpness on slow computers, and changing the size of the
+  picture clears it. That happened after drawing. Now it happens before.
+- **The tour's results step jumped back to day 1.** Pressing play at the end starts over, and the tour always
+  pressed play. The numbers were right but the crowd behind them had no matches.
+
+**What surprised me:** I expected better matching to keep people around. The learned models make about 50% more
+matches than random and lose more men, because the matches pile up on fewer men (the README has the numbers).
+
+**Still guesses:** how many join and when, how long people wait before giving up, and how long a couple takes to leave.

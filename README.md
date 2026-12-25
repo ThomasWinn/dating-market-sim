@@ -98,19 +98,23 @@ run.
 
 ## Watch it run
 
-A browser page replays any two rankers side by side on the same people, so you can see where the
-likes go, who gets no matches, and why each person was shown. Click someone to see how well each person
-they were shown fits their type, on the profile and off it.
+A 3D page replays the saved runs. Pink figures are women and blue ones are men. Every like is a small
+figure that runs to the person it's for, and a pile of likes becomes a tower. In the morning, matches stand
+beside each other under a heart.
 
 ```
 uv run python experiments/export_replay.py
 python3 -m http.server --directory viewer 8000
 ```
 
-Then open <http://localhost:8000>.
+Then open <http://localhost:8000> and take the one-minute tour, or look around yourself:
 
-There's also an early 3D version at <http://localhost:8000/demo/>. Every like runs over to the person it's
-for, and in the morning everyone's matches stand beside them. It's a prototype with no tests yet.
+- **Pick an algorithm**, and use Compare results to see how all eight did on the same people.
+- **Click anyone** to see who they were shown and why, and how many matches each algorithm gives them.
+- **Turn on Real life** to have people join late, talk, leave as couples or give up (rules below).
+
+It shows one run (seed 0). The results below average many. The older page, which shows two algorithms side
+by side, is at <http://localhost:8000/classic/>.
 
 ## Phase 1 results
 
@@ -214,13 +218,54 @@ Where it falls short:
   and 9.1% would. Matrix factorization guesses 8.7% against 9.0%.
 - Hinge's cross layers are built but off, because one costs 5 to 7% of matches. Nobody here has a taste that
   depends on combinations of their own traits, so there's nothing for it to find. Real people might.
-- Newcomers are tested offline only. Everyone in the live market joins on day 1.
+- These results test newcomers offline only. "Real life", below, has them join partway through.
 - Real profiles have photos and writing, which say far more than 12 numbers. Hinge's gain from profiles
   could be much larger.
 
+## Real life: joining, talking and leaving
+
+In the basic market everyone is there from day 1 and nothing happens after a match. `Config.life` adds the
+rest. It's off by default, so none of the results above use it.
+
+| | Rule | Where it comes from |
+|---|---|---|
+| Join | 10% of people join on day 4 | guess |
+| Talk | 13.5% of likely matches become a two-way conversation, more often between people who like each other a lot | [Tyson et al. 2016](https://arxiv.org/abs/1607.01952) for how often anyone writes, [Zhang & Yasseri 2016](https://arxiv.org/abs/1607.03320) for how often the other one answers |
+| Leave as a couple | 19% of conversations swap numbers after 2 days, and both people leave | Zhang & Yasseri for the 19%, a guess for the rest |
+| Give up | after 4 to 9 days in a row with no new like and no new match | guess |
+
+500 per side, mean of 20 seeds:
+
+| | Matches | Conversations | Men who gave up | Women who gave up |
+|---|---|---|---|---|
+| Popularity | 2,517 | 501 | 65% | 24% |
+| Elo | 2,881 | 407 | 37% | 0.4% |
+| RECON | 2,906 | 386 | 42% | 7% |
+| Random | 3,123 | 408 | 37% | 1% |
+| Matrix factorization | 4,554 | 744 | 51% | 5% |
+| Two-tower | 4,701 | 749 | 48% | 3% |
+| One-sided oracle | 5,177 | 879 | 39% | 4% |
+| Reciprocal oracle | 6,409 | 1,024 | 31% | 1% |
+
+1. **More matches doesn't mean fewer people give up.** The two learned models make about 50% more matches than
+   random, and still lose more men: about half, against 37%. The extra matches mostly go to
+   men who already had some: in the run the viewer shows, the most matched fifth of men get 79% of the matches with
+   the two-tower and 71% with random.
+2. **Popularity does worst on both.** It makes the fewest matches, and two thirds of men and a quarter of women give up.
+3. **Profiles help newcomers on their first day.** With late joiners as the only change, a newcomer gets
+   1.29 matches on day one with the two-tower and 0.82 with matrix factorization (+58%). Over the whole
+   run the lead shrinks to 7%.
+4. **Over a longer run, people leaving eats most of the lead.** At 2,000 per side and 44 days (3 seeds), the
+   two-tower makes 90% more matches than random if everyone stays, and 11% more once they can leave.
+   63% of men give up under it, against 50% with random, and popularity loses 86% of men and 75% of women.
+
+How many give up depends directly on the patience guess, so compare the algorithms and don't read the
+percentages as real ones. The messaging rates come from Tinder in 2016 and from one other app, and
+the Tinder study measured messages sent to the researchers' own profiles.
+
 ### Limitations
 
-- Opposite-side matching only, and everyone is active every day.
+- Opposite-side matching only, and everyone who's there is active every day.
 - Preferences are fixed for the whole run: nobody gets pickier as they get more likes.
 - Not every number is calibrated: see "How real is it?".
 - Each person's answer about each other person is drawn once, so a second look never changes
@@ -231,7 +276,8 @@ Where it falls short:
 
 ```bash
 uv sync
-uv run pytest                                            # 178 tests, ~30 s
+uv run pytest                                            # 196 tests, ~40 s
+node --test viewer/*.test.js                             # the viewer's 43 tests
 uv run python experiments/01_baselines_sweep.py          # 500/side, ~3 s
 uv run python experiments/01_baselines_sweep.py --n 2000 # final numbers, ~2 min on 14 cores
 uv run python experiments/01c_scale_check.py             # 500 / 1,000 / 2,000 per side
@@ -239,6 +285,7 @@ uv run python experiments/01d_top_pick.py                # Gale-Shapley as a dai
 uv run python experiments/04_mf.py                       # matrix factorization, 500/side, ~15 s
 uv run python experiments/05_two_tower.py                # two-tower, ~1 min (--n 2000: ~15 min)
 uv run python experiments/06_exposure_bias.py            # training on different logs, ~15 s
+uv run python experiments/07_real_life.py --seeds 20     # joining, talking and leaving, ~1.5 min
 uv run python experiments/02_calibration.py              # simulated likes vs. real ones, ~15 s
 uv run ruff check .
 ```
@@ -255,6 +302,8 @@ sim/
   population.py   generate people: traits, ideals, hidden appeal and vibe, pickiness, attention
   preferences.py  true P and Q, calibrated like-rates, pre-drawn decisions
   market.py       the daily loop and the event log
+  life.py         joining late, conversations and leaving (off by default)
+  replay.py       turns runs into the files the viewer reads
   calibration.py  measures how a set of likes behaves, real or simulated
   metrics.py      matches, Gini, dead likes, zero-match share, appeal deciles
   runner.py       parallel sweeps
@@ -262,7 +311,8 @@ sim/
 rankers/          random, popularity, oracles, Elo, Gale-Shapley, RECON, matrix factorization,
                   two-tower
 experiments/      01 sweep, 01c scale check, 01d top pick, 02 calibration, 04 matrix factorization,
-                  05 two-tower, 06 exposure bias, people fit, viewer export
+                  05 two-tower, 06 exposure bias, 07 real life, people fit, viewer export
+viewer/           the 3D page (classic/ is the older side-by-side one)
 tests/            invariants and sanity checks from the plan
 results/          charts and CSVs
 notes/            the build log

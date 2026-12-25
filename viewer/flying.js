@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { FACE, clamp, ease } from "./stage.js";
 
 const VIEWS = {
-  overview: { p: new THREE.Vector3(-6, 62, 112), yaw: 0, pitch: -0.49 },
+  overview: { p: new THREE.Vector3(-4, 64, 138), yaw: 0, pitch: -0.35 },
   men: { p: new THREE.Vector3(-22, 15, 40), yaw: 0.6, pitch: -0.32 },
 };
 

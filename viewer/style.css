@@ -104,7 +104,7 @@ button.main:hover { background: #5a40c4; }
 [aria-current="true"] { font-weight: 650; }
 #side .why { margin-top: 8px; }
 
-#bar { left: 50%; bottom: 14px; translate: -50% 0; width: min(640px, calc(100vw - 28px)); display: grid; gap: 8px; }
+#bar { left: 50%; bottom: 14px; translate: -50% 0; width: min(600px, calc(100vw - 28px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 #caption { font-size: 17px; font-weight: 600; text-align: center; text-wrap: balance; }
 #controls { display: flex; align-items: center; gap: 10px; }
 #timeline { flex: 1; min-width: 60px; accent-color: var(--accent); }

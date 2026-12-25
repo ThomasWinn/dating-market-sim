@@ -242,7 +242,7 @@ async function main() {
   function mostLikedPanel() {
     return [
       el("h2", { textContent: `Most liked on day ${likesDay + 1}` }),
-      soft("They wear crowns. The taller the tower, the more likes that day. Click to fly there."),
+      soft("They wear crowns. A taller tower is more likes."),
       ...[1, 0].flatMap((side) => [
         el("h3", { textContent: side ? "Women" : "Men" }),
         el("ol", {}, ...top[side].slice(0, 3).map(({ id, likes }) => row(side, id, plural(likes, "like", "likes")))),
@@ -283,7 +283,7 @@ async function main() {
         widths.set(text, tags[i].offsetWidth);
       }
       const w = widths.get(text);
-      return { x: at.x - w / 2, y: at.y - 24, w, h: 24 };
+      return { x: clamp(at.x - w / 2, 4, innerWidth - w - 4), y: at.y - 24, w, h: 24 };
     });
     const panels = ["#top", "#side", "#bar"].map((s) => $(s).getBoundingClientRect())
       .map(({ x, y, width, height }) => ({ x, y, w: width, h: height }));
@@ -349,13 +349,13 @@ async function main() {
     const f = time - day;
     if (`${day}/${f < MORNING}` !== drawnDay) newDay(day, f < MORNING);
     flying.move(dt);
+    if (!document.hidden) scene.keepUp(dt); // before drawing, because it clears the picture
     placeTags(labels(scene.draw({ run, time, picked, hovered, top }, ms / 1000, dt)));
     if (!tour) {
       const text = caption(f, day);
       if ($("#caption").textContent !== text) $("#caption").textContent = text;
     }
     $("#timeline").value = time;
-    if (!document.hidden) scene.keepUp(dt);
     requestAnimationFrame(frame);
   }
 
@@ -384,7 +384,7 @@ async function main() {
       const got = run.matchesByDay.map((d) => d.filter((m) => (m.side === side ? m.from : m.to) === id).length);
       time = got.indexOf(Math.max(...got)) + 0.16;
     }
-    setPlaying(true);
+    setPlaying(step.speed > 0); // the results step stands still on the last day
     if (step.person) visit(step.person.side, step.person.id);
     else {
       select(null);
@@ -439,6 +439,7 @@ async function main() {
     $("#find-error").hidden = !note;
     if (found && !found.error) {
       visit(found.side, found.id);
+      $("#find").value = "";
       $("#find").blur();
     }
   });
