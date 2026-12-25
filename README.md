@@ -109,6 +109,9 @@ python3 -m http.server --directory viewer 8000
 
 Then open <http://localhost:8000>.
 
+There's also an early 3D version at <http://localhost:8000/demo/>. Every like runs over to the person it's
+for, and in the morning everyone's matches stand beside them. It's a prototype with no tests yet.
+
 ## Phase 1 results
 
 ![Matches vs w](results/n2000/01_classroom_matches_vs_w.png)
