@@ -22,7 +22,7 @@ The full plan is in [`dating-market-simulator.md`](dating-market-simulator.md).
 | 1 | Simulator (classroom mode) plus random, popularity, Elo, one-sided and reciprocal oracles, and Gale-Shapley | **Done** |
 | 2 | Reproduce MODE's synthetic experiment, then run MODE inside the simulator | Next |
 | 3 | Matrix factorization per direction, live in the market and tested on logs | **Done** |
-| 4 | Hinge-style reciprocal two-tower in PyTorch | Planned |
+| 4 | Hinge-style reciprocal two-tower in PyTorch, with a cold-start test | **Done** |
 
 How Phase 1 was built, step by step and with the reasoning, is in
 [`notes/build-log.md`](notes/build-log.md).
@@ -91,6 +91,7 @@ women's), how many likes they read, and how serious they are about dating are st
 | Gale-Shapley | one stable-matching partner a day (a top pick) |
 | RECON | people who fit the type you've liked so far, and whose type you fit |
 | Matrix factorization | who you'd most likely match with, guessed from everyone's likes and passes |
+| Two-tower | the same, guessed from profiles, swipes and like-backs together (Hinge's design) |
 
 The oracles read the true preferences. They're reference points, not something an app could
 run.
@@ -174,6 +175,46 @@ It reads nothing but likes and passes, and starts each run knowing nobody. Point
 It learns 4 taste dimensions, which is also how many the simulator's hidden vibe has. A real app
 wouldn't know that number. With 8, it made about 4% fewer matches at 500 per side in tuning, and about the same at 2,000.
 
+## Phase 4 results: Hinge's two-tower model
+
+![Newcomers, and offline scores against matches](results/n2000/05_two_tower.png)
+
+This follows [Hinge's 2026 paper](https://doi.org/10.1145/3774935.3807906), the model that replaced their
+matrix factorization. One tower describes what you go for, the other what you're like, and both read
+profiles as well as swipes.
+
+| Matches, compared with... | 500 per side (10 seeds) | 2,000 per side (3 seeds) |
+|---|---|---|
+| Random | +78% | +90% |
+| Matrix factorization, one-sided | +23% | +34% |
+| Matrix factorization, both ways | +1.5% | +0.7% |
+| The same two-tower with profiles shuffled between people | +0.5% | +0.8% |
+
+1. **Asking both ways is what pays, not the towers.** Hinge reported 15% more matches than a model that
+   ranked by who you'd like, patched with hand-tuned rules. Against that kind of baseline this one wins by 23 to 34%. Against
+   matrix factorization that already asks both ways, it's close to a tie.
+2. **Profiles help with newcomers.** Hide a fifth of the people from training, and matrix factorization
+   can't tell one from another (0.50, a coin flip). The two-tower ranks someone you'd like above someone
+   you wouldn't 63% of the time. The best anyone could do from these profiles is 66%.
+3. **For everyone else, profiles add almost nothing.** Shuffling them between people costs under 1%. Removing them
+   costs 4 to 9%, but that's because profiles make people's lists differ, true or not. Without them the
+   model starts out sending everyone to the same few people. Only the shuffled control shows this.
+4. **The offline score misses that.** The version without profiles scores as well as the full one on held-out
+   pairs (0.84 at 500 per side, 0.89 at 2,000) and still makes fewer matches.
+5. **Skipping unanswered likes, as the paper does, would bias it here.** That was fine at Hinge, where
+   nearly every like got an answer. Here many never do, and skipping them makes likes look rarer than
+   they are. So answered likes count extra to make up for it.
+
+Where it falls short:
+
+- It's overconfident. In the run the viewer shows, it guesses that 12.6% of the pairs it shows would match,
+  and 9.1% would. Matrix factorization guesses 8.7% against 9.0%.
+- Hinge's cross layers are built but off, because one costs 5 to 7% of matches. Nobody here has a taste that
+  depends on combinations of their own traits, so there's nothing for it to find. Real people might.
+- Newcomers are tested offline only. Everyone in the live market joins on day 1.
+- Real profiles have photos and writing, which say far more than 12 numbers. Hinge's gain from profiles
+  could be much larger.
+
 ### Limitations
 
 - Opposite-side matching only, and everyone is active every day.
@@ -187,12 +228,13 @@ wouldn't know that number. With 8, it made about 4% fewer matches at 500 per sid
 
 ```bash
 uv sync
-uv run pytest                                            # 158 tests, ~13 s
+uv run pytest                                            # 178 tests, ~30 s
 uv run python experiments/01_baselines_sweep.py          # 500/side, ~3 s
 uv run python experiments/01_baselines_sweep.py --n 2000 # final numbers, ~2 min on 14 cores
 uv run python experiments/01c_scale_check.py             # 500 / 1,000 / 2,000 per side
 uv run python experiments/01d_top_pick.py                # Gale-Shapley as a daily top pick
 uv run python experiments/04_mf.py                       # matrix factorization, 500/side, ~15 s
+uv run python experiments/05_two_tower.py                # two-tower, ~1 min (--n 2000: ~15 min)
 uv run python experiments/06_exposure_bias.py            # training on different logs, ~15 s
 uv run python experiments/02_calibration.py              # simulated likes vs. real ones, ~15 s
 uv run ruff check .
@@ -214,9 +256,10 @@ sim/
   metrics.py      matches, Gini, dead likes, zero-match share, appeal deciles
   runner.py       parallel sweeps
   plots.py        shared chart style
-rankers/          random, popularity, oracles, Elo, Gale-Shapley, RECON, matrix factorization
+rankers/          random, popularity, oracles, Elo, Gale-Shapley, RECON, matrix factorization,
+                  two-tower
 experiments/      01 sweep, 01c scale check, 01d top pick, 02 calibration, 04 matrix factorization,
-                  06 exposure bias, people fit, viewer export
+                  05 two-tower, 06 exposure bias, people fit, viewer export
 tests/            invariants and sanity checks from the plan
 results/          charts and CSVs
 notes/            the build log

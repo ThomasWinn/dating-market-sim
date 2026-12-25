@@ -8,6 +8,7 @@ from rankers.baselines import PopularityRanker, RandomRanker, ReciprocalOracle
 from rankers.elo import EloRanker
 from rankers.mf import MFRanker
 from rankers.recon import ReconRanker
+from rankers.two_tower import TwoTowerRanker
 from sim.config import AGE_RANGE, TRAITS, Config
 from sim.market import simulate
 from sim.metrics import summarize
@@ -81,8 +82,9 @@ def test_reciprocal_reason_is_both_true_chances(world):
     assert b["r2"][i] == pytest.approx(world.P_back[s, v], abs=1e-4)
 
 
-def test_mf_reason_is_both_guesses_that_morning(world):
-    ranker, morning = MFRanker(), {}
+@pytest.mark.parametrize("kind", [MFRanker, TwoTowerRanker])
+def test_learned_reason_is_both_guesses_that_morning(kind, world):
+    ranker, morning = kind(), {}
     scores = ranker.scores
 
     def keep(side, state):

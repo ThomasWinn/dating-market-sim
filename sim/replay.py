@@ -9,6 +9,7 @@ x is the viewer and y is the person shown:
     elo                 x's rating percentile, y's rating percentile
     recon               compat(x → y), compat(y → x)
     mf                  its guess that x likes y, its guess that y likes x
+    two_tower           its guess that x likes y, its guess that y likes x back
     one_sided_oracle    P(x likes y), 0
     reciprocal_oracle   P(x likes y), P(y likes x back)
 
@@ -56,6 +57,11 @@ CATALOG = [
         "mf",
         "Matrix factorization",
         "Learns hidden taste from everyone's likes and passes, and shows likely matches.",
+    ),
+    (
+        "two_tower",
+        "Two-tower",
+        "Hinge's design: learns from profiles, swipes and like-backs, and shows likely matches.",
     ),
     (
         "one_sided_oracle",
@@ -108,6 +114,8 @@ def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray,
             return fit[side], fit[other].T
         case "mf":
             return ranker.chances(side), ranker.chances(other).T
+        case "two_tower":
+            return ranker.chances(side)
         case "one_sided_oracle":
             return state.world.probs(side), zero
         case "reciprocal_oracle":

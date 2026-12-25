@@ -1,0 +1,199 @@
+world,model,seed,side,case,auc
+calibrated,mf,0,a,both known,0.8828375792779068
+calibrated,mf,0,a,ranking newcomers,0.5
+calibrated,mf,0,a,ranking for newcomers,0.8517679666194383
+calibrated,mf,0,b,both known,0.8938399726945637
+calibrated,mf,0,b,ranking newcomers,0.5
+calibrated,mf,0,b,ranking for newcomers,0.877952963449091
+calibrated,mf,1,a,both known,0.8831223037941678
+calibrated,mf,1,a,ranking newcomers,0.5
+calibrated,mf,1,a,ranking for newcomers,0.8550876509890979
+calibrated,mf,1,b,both known,0.893885214525637
+calibrated,mf,1,b,ranking newcomers,0.5
+calibrated,mf,1,b,ranking for newcomers,0.8805177431946999
+calibrated,mf,2,a,both known,0.8803200548870057
+calibrated,mf,2,a,ranking newcomers,0.5
+calibrated,mf,2,a,ranking for newcomers,0.8543202541108375
+calibrated,mf,2,b,both known,0.8947836655379365
+calibrated,mf,2,b,ranking newcomers,0.5
+calibrated,mf,2,b,ranking for newcomers,0.883033104024285
+calibrated,two-tower,0,a,both known,0.8790577282213335
+calibrated,two-tower,0,a,ranking newcomers,0.5971332211011141
+calibrated,two-tower,0,a,ranking for newcomers,0.8542194379358893
+calibrated,two-tower,0,b,both known,0.898365041899153
+calibrated,two-tower,0,b,ranking newcomers,0.6393906735960248
+calibrated,two-tower,0,b,ranking for newcomers,0.8914779248816642
+calibrated,two-tower,1,a,both known,0.8793714280548525
+calibrated,two-tower,1,a,ranking newcomers,0.5786013920720752
+calibrated,two-tower,1,a,ranking for newcomers,0.85394498738257
+calibrated,two-tower,1,b,both known,0.8966875374188265
+calibrated,two-tower,1,b,ranking newcomers,0.6519949964551569
+calibrated,two-tower,1,b,ranking for newcomers,0.8892886899001969
+calibrated,two-tower,2,a,both known,0.8768151013830441
+calibrated,two-tower,2,a,ranking newcomers,0.5909532998447071
+calibrated,two-tower,2,a,ranking for newcomers,0.852481397054374
+calibrated,two-tower,2,b,both known,0.89997683286952
+calibrated,two-tower,2,b,ranking newcomers,0.6938464745250066
+calibrated,two-tower,2,b,ranking for newcomers,0.8961284094871653
+calibrated,"two-tower, shuffled profiles",0,a,both known,0.8791180728970716
+calibrated,"two-tower, shuffled profiles",0,a,ranking newcomers,0.5465193924266348
+calibrated,"two-tower, shuffled profiles",0,a,ranking for newcomers,0.853111177368492
+calibrated,"two-tower, shuffled profiles",0,b,both known,0.8979360204559292
+calibrated,"two-tower, shuffled profiles",0,b,ranking newcomers,0.5049869514355213
+calibrated,"two-tower, shuffled profiles",0,b,ranking for newcomers,0.8911374896534615
+calibrated,"two-tower, shuffled profiles",1,a,both known,0.8794079311508642
+calibrated,"two-tower, shuffled profiles",1,a,ranking newcomers,0.4734954347061155
+calibrated,"two-tower, shuffled profiles",1,a,ranking for newcomers,0.8537937502872118
+calibrated,"two-tower, shuffled profiles",1,b,both known,0.8962956391286652
+calibrated,"two-tower, shuffled profiles",1,b,ranking newcomers,0.49704210407585486
+calibrated,"two-tower, shuffled profiles",1,b,ranking for newcomers,0.8891776592646885
+calibrated,"two-tower, shuffled profiles",2,a,both known,0.8767064755657197
+calibrated,"two-tower, shuffled profiles",2,a,ranking newcomers,0.47962414114400614
+calibrated,"two-tower, shuffled profiles",2,a,ranking for newcomers,0.8529856749899779
+calibrated,"two-tower, shuffled profiles",2,b,both known,0.9001020895228301
+calibrated,"two-tower, shuffled profiles",2,b,ranking newcomers,0.47079788041794457
+calibrated,"two-tower, shuffled profiles",2,b,ranking for newcomers,0.8960962714668262
+calibrated,"two-tower, IDs only",0,a,both known,0.8794096745446134
+calibrated,"two-tower, IDs only",0,a,ranking newcomers,0.5
+calibrated,"two-tower, IDs only",0,a,ranking for newcomers,0.8538411461621235
+calibrated,"two-tower, IDs only",0,b,both known,0.8984495592785742
+calibrated,"two-tower, IDs only",0,b,ranking newcomers,0.5
+calibrated,"two-tower, IDs only",0,b,ranking for newcomers,0.8916509307656129
+calibrated,"two-tower, IDs only",1,a,both known,0.8796846625149028
+calibrated,"two-tower, IDs only",1,a,ranking newcomers,0.5
+calibrated,"two-tower, IDs only",1,a,ranking for newcomers,0.854560931988809
+calibrated,"two-tower, IDs only",1,b,both known,0.8970061873379302
+calibrated,"two-tower, IDs only",1,b,ranking newcomers,0.5
+calibrated,"two-tower, IDs only",1,b,ranking for newcomers,0.8894739001867485
+calibrated,"two-tower, IDs only",2,a,both known,0.8768731343658637
+calibrated,"two-tower, IDs only",2,a,ranking newcomers,0.5
+calibrated,"two-tower, IDs only",2,a,ranking for newcomers,0.8533863457815131
+calibrated,"two-tower, IDs only",2,b,both known,0.9012618074306264
+calibrated,"two-tower, IDs only",2,b,ranking newcomers,0.5
+calibrated,"two-tower, IDs only",2,b,ranking for newcomers,0.8966532020064817
+calibrated,"two-tower, profiles only",0,a,both known,0.6116517989372028
+calibrated,"two-tower, profiles only",0,a,ranking newcomers,0.6093813679304366
+calibrated,"two-tower, profiles only",0,a,ranking for newcomers,0.6127890874179357
+calibrated,"two-tower, profiles only",0,b,both known,0.6640411180667058
+calibrated,"two-tower, profiles only",0,b,ranking newcomers,0.6431823628585595
+calibrated,"two-tower, profiles only",0,b,ranking for newcomers,0.6663061891417436
+calibrated,"two-tower, profiles only",1,a,both known,0.6249491775075746
+calibrated,"two-tower, profiles only",1,a,ranking newcomers,0.5915348820771114
+calibrated,"two-tower, profiles only",1,a,ranking for newcomers,0.6241342148957889
+calibrated,"two-tower, profiles only",1,b,both known,0.6748738456561069
+calibrated,"two-tower, profiles only",1,b,ranking newcomers,0.6570073946851698
+calibrated,"two-tower, profiles only",1,b,ranking for newcomers,0.6756066574628804
+calibrated,"two-tower, profiles only",2,a,both known,0.6089531781136815
+calibrated,"two-tower, profiles only",2,a,ranking newcomers,0.5930941088958024
+calibrated,"two-tower, profiles only",2,a,ranking for newcomers,0.6088147904798668
+calibrated,"two-tower, profiles only",2,b,both known,0.6800639793053689
+calibrated,"two-tower, profiles only",2,b,ranking newcomers,0.6999272303198893
+calibrated,"two-tower, profiles only",2,b,ranking for newcomers,0.6788270327684227
+calibrated,"two-tower, cross layer",0,a,both known,0.8779216433555451
+calibrated,"two-tower, cross layer",0,a,ranking newcomers,0.5783443622591774
+calibrated,"two-tower, cross layer",0,a,ranking for newcomers,0.8521058005939744
+calibrated,"two-tower, cross layer",0,b,both known,0.8864810791277987
+calibrated,"two-tower, cross layer",0,b,ranking newcomers,0.6336958838387415
+calibrated,"two-tower, cross layer",0,b,ranking for newcomers,0.8904556291739278
+calibrated,"two-tower, cross layer",1,a,both known,0.8791122640466597
+calibrated,"two-tower, cross layer",1,a,ranking newcomers,0.5646656052866312
+calibrated,"two-tower, cross layer",1,a,ranking for newcomers,0.8527245832978272
+calibrated,"two-tower, cross layer",1,b,both known,0.8865135276750111
+calibrated,"two-tower, cross layer",1,b,ranking newcomers,0.630027616358724
+calibrated,"two-tower, cross layer",1,b,ranking for newcomers,0.8882803550378433
+calibrated,"two-tower, cross layer",2,a,both known,0.8767088624082373
+calibrated,"two-tower, cross layer",2,a,ranking newcomers,0.5784840677285511
+calibrated,"two-tower, cross layer",2,a,ranking for newcomers,0.8521801429422168
+calibrated,"two-tower, cross layer",2,b,both known,0.8905450728031052
+calibrated,"two-tower, cross layer",2,b,ranking newcomers,0.6995448712667489
+calibrated,"two-tower, cross layer",2,b,ranking for newcomers,0.8949913015909206
+calibrated,best from profile,0,a,both known,0.63013600218569
+calibrated,best from profile,0,a,ranking newcomers,0.6415963657991248
+calibrated,best from profile,0,a,ranking for newcomers,0.6308705992154161
+calibrated,best from profile,0,b,both known,0.674669257393831
+calibrated,best from profile,0,b,ranking newcomers,0.6664478314610149
+calibrated,best from profile,0,b,ranking for newcomers,0.6775920242961186
+calibrated,best from profile,1,a,both known,0.6473842660615085
+calibrated,best from profile,1,a,ranking newcomers,0.6229127077216563
+calibrated,best from profile,1,a,ranking for newcomers,0.6469197620505365
+calibrated,best from profile,1,b,both known,0.6874553364170024
+calibrated,best from profile,1,b,ranking newcomers,0.6788388929106899
+calibrated,best from profile,1,b,ranking for newcomers,0.6902947767371035
+calibrated,best from profile,2,a,both known,0.6266577279752776
+calibrated,best from profile,2,a,ranking newcomers,0.634159758136133
+calibrated,best from profile,2,a,ranking for newcomers,0.6266327994093022
+calibrated,best from profile,2,b,both known,0.6920404688055922
+calibrated,best from profile,2,b,ranking newcomers,0.7074778007004745
+calibrated,best from profile,2,b,ranking for newcomers,0.6926568511080298
+calibrated,truth,0,a,both known,0.9357071226848741
+calibrated,truth,0,a,ranking newcomers,0.934164368173777
+calibrated,truth,0,a,ranking for newcomers,0.9354601932651039
+calibrated,truth,0,b,both known,0.9515257300773499
+calibrated,truth,0,b,ranking newcomers,0.9499902377443346
+calibrated,truth,0,b,ranking for newcomers,0.9517463196794989
+calibrated,truth,1,a,both known,0.9351009334626339
+calibrated,truth,1,a,ranking newcomers,0.9351505989012889
+calibrated,truth,1,a,ranking for newcomers,0.9355214302497529
+calibrated,truth,1,b,both known,0.9508017788830321
+calibrated,truth,1,b,ranking newcomers,0.9519015517053723
+calibrated,truth,1,b,ranking for newcomers,0.950247081762248
+calibrated,truth,2,a,both known,0.9337583294382295
+calibrated,truth,2,a,ranking newcomers,0.9384026213413241
+calibrated,truth,2,a,ranking for newcomers,0.9340673280342354
+calibrated,truth,2,b,both known,0.9531892126789157
+calibrated,truth,2,b,ranking newcomers,0.9539669066993113
+calibrated,truth,2,b,ranking for newcomers,0.9532205781798971
+whole type on profile,mf,0,a,both known,0.8694207235108004
+whole type on profile,mf,0,a,ranking newcomers,0.5
+whole type on profile,mf,0,a,ranking for newcomers,0.8583265282929099
+whole type on profile,mf,0,b,both known,0.8764914543822563
+whole type on profile,mf,0,b,ranking newcomers,0.5
+whole type on profile,mf,0,b,ranking for newcomers,0.8844378053071581
+whole type on profile,mf,1,a,both known,0.8703377191883472
+whole type on profile,mf,1,a,ranking newcomers,0.5
+whole type on profile,mf,1,a,ranking for newcomers,0.8624665047052512
+whole type on profile,mf,1,b,both known,0.8774161487565514
+whole type on profile,mf,1,b,ranking newcomers,0.5
+whole type on profile,mf,1,b,ranking for newcomers,0.8800748971453798
+whole type on profile,mf,2,a,both known,0.8658495525975328
+whole type on profile,mf,2,a,ranking newcomers,0.5
+whole type on profile,mf,2,a,ranking for newcomers,0.8584113299720177
+whole type on profile,mf,2,b,both known,0.8813346245452159
+whole type on profile,mf,2,b,ranking newcomers,0.5
+whole type on profile,mf,2,b,ranking for newcomers,0.8845758786927853
+whole type on profile,two-tower,0,a,both known,0.8703153481494189
+whole type on profile,two-tower,0,a,ranking newcomers,0.6324864102544014
+whole type on profile,two-tower,0,a,ranking for newcomers,0.8675562744751022
+whole type on profile,two-tower,0,b,both known,0.8882762654658034
+whole type on profile,two-tower,0,b,ranking newcomers,0.6385377499382277
+whole type on profile,two-tower,0,b,ranking for newcomers,0.8997821886484997
+whole type on profile,two-tower,1,a,both known,0.8712637203448509
+whole type on profile,two-tower,1,a,ranking newcomers,0.6063051193761223
+whole type on profile,two-tower,1,a,ranking for newcomers,0.8685521358428887
+whole type on profile,two-tower,1,b,both known,0.8887934914382962
+whole type on profile,two-tower,1,b,ranking newcomers,0.65494623767646
+whole type on profile,two-tower,1,b,ranking for newcomers,0.8971829676722295
+whole type on profile,two-tower,2,a,both known,0.8667242921186338
+whole type on profile,two-tower,2,a,ranking newcomers,0.6218916319039588
+whole type on profile,two-tower,2,a,ranking for newcomers,0.8656851831310715
+whole type on profile,two-tower,2,b,both known,0.8946383734230807
+whole type on profile,two-tower,2,b,ranking newcomers,0.6881527513675401
+whole type on profile,two-tower,2,b,ranking for newcomers,0.9043251710937976
+whole type on profile,best from profile,0,a,both known,0.6942558411224432
+whole type on profile,best from profile,0,a,ranking newcomers,0.7052931214947301
+whole type on profile,best from profile,0,a,ranking for newcomers,0.6970213016824709
+whole type on profile,best from profile,0,b,both known,0.722829027937236
+whole type on profile,best from profile,0,b,ranking newcomers,0.7144631037218709
+whole type on profile,best from profile,0,b,ranking for newcomers,0.7251271794707412
+whole type on profile,best from profile,1,a,both known,0.7107554444806101
+whole type on profile,best from profile,1,a,ranking newcomers,0.69065429286642
+whole type on profile,best from profile,1,a,ranking for newcomers,0.7077736715143734
+whole type on profile,best from profile,1,b,both known,0.7330543092988464
+whole type on profile,best from profile,1,b,ranking newcomers,0.7249387330482765
+whole type on profile,best from profile,1,b,ranking for newcomers,0.7369918964521519
+whole type on profile,best from profile,2,a,both known,0.6897845917811785
+whole type on profile,best from profile,2,a,ranking newcomers,0.6997836681822798
+whole type on profile,best from profile,2,a,ranking for newcomers,0.6892759981938077
+whole type on profile,best from profile,2,b,both known,0.7366730105443169
+whole type on profile,best from profile,2,b,ranking newcomers,0.7469005997009118
+whole type on profile,best from profile,2,b,ranking for newcomers,0.7374469764479008

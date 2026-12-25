@@ -27,6 +27,10 @@ neither, and calling unseen people passes would make the chances too low. We fol
 - Every pair in the log is used in every training step, since the market is small enough.
 - Training continues from last night's numbers instead of starting over.
 - Each tower also outputs one plain average (pickiness, popularity), which is still a dot product.
+- The cross layers are off by default: one layer lost matches at every penalty tried.
+- Answered likes count extra in the second loss, to stand in for the unanswered ones. Skipping those
+  alone made likes look too rare, because here many likes never get an answer.
+- The penalty is on how far a person's output is from what their profile alone gives.
 - Size, penalty, λ and unknown-ID share are ours: the paper doesn't give its numbers.
 
 ## Rules

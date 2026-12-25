@@ -19,12 +19,13 @@ class MarketState:
 
 @dataclass
 class Swipes:
-    """One day of decisions, from browsing and from inbox review. Elo learns from these."""
+    """One day of decisions, from browsing and from inbox review. Rankers learn from these."""
 
     side: np.ndarray  # 0 if the swiper is on side A, 1 if on side B
     swiper: np.ndarray
     target: np.ndarray
     liked: np.ndarray
+    answering: np.ndarray | None = None  # True if answering a like, False if browsing
 
 
 def top_k(scores: np.ndarray, k: int) -> np.ndarray:

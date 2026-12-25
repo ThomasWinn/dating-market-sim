@@ -184,9 +184,8 @@ class Market:
             self.seen[s][done.recipient, done.sender] = True
             self.matched_from(s)[done.recipient[liked_back], done.sender[liked_back]] = True
             self.log.add_inbox(SIDE_ID[s], done, day_reviewed=day, liked_back=liked_back)
-            swipes.append(
-                Swipes(np.full(len(done), SIDE_ID[s]), done.recipient, done.sender, liked_back)
-            )
+            side, answering = np.full(len(done), SIDE_ID[s]), np.ones(len(done), bool)
+            swipes.append(Swipes(side, done.recipient, done.sender, liked_back, answering))
             self.inbox[s] = box.where(~take)
         return swipes
 
@@ -216,7 +215,8 @@ class Market:
             liked = would_like[viewer, position]
             self.seen[s][viewer, shown] = True
             self.log.add_browse(day, SIDE_ID[s], viewer, shown, position, liked)
-            swipes.append(Swipes(np.full(len(viewer), SIDE_ID[s]), viewer, shown, liked))
+            side, answering = np.full(len(viewer), SIDE_ID[s]), np.zeros(len(viewer), bool)
+            swipes.append(Swipes(side, viewer, shown, liked, answering))
             new_likes[s] = (viewer[liked], shown[liked])
 
         # Apply after both sides browse, so both sides' rankers saw the same morning state.
@@ -239,7 +239,7 @@ def _join_swipes(parts: list[Swipes]) -> Swipes:
     return Swipes(
         *(
             np.concatenate([getattr(p, f) for p in parts])
-            for f in ("side", "swiper", "target", "liked")
+            for f in ("side", "swiper", "target", "liked", "answering")
         )
     )
 

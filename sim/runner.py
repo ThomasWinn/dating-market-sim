@@ -16,6 +16,12 @@ from rankers.elo import EloRanker
 from rankers.gale_shapley import GaleShapleyRanker
 from rankers.mf import MFRanker, OneSidedMFRanker, ShuffledMFRanker
 from rankers.recon import ReconRanker
+from rankers.two_tower import (
+    IdsOnlyTwoTower,
+    ShuffledProfilesTwoTower,
+    TraitsOnlyTwoTower,
+    TwoTowerRanker,
+)
 from sim.config import Config
 from sim.market import simulate
 from sim.metrics import summarize
@@ -37,6 +43,10 @@ RANKERS = {
         MFRanker,
         OneSidedMFRanker,
         ShuffledMFRanker,
+        TwoTowerRanker,
+        IdsOnlyTwoTower,
+        ShuffledProfilesTwoTower,
+        TraitsOnlyTwoTower,
     )
 }
 

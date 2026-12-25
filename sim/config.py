@@ -82,6 +82,19 @@ class Config:
     mf_average_penalty: float = 0.3  # λ_avg: higher = slower to believe someone is popular or picky
     mf_taste_penalty: float = 0.5  # λ_taste: higher = slower to believe someone has a type
     mf_sweeps: int = 5  # refitting steps per night, starting from yesterday's numbers
+    # Two-tower: chosen the same way.
+    tt_id_dims: int = 16  # learned numbers per person, per tower
+    tt_dims: int = 6  # taste dimensions each tower puts out
+    # Rounds of letting a tower's inputs interact. Hinge uses them. Here they lose matches, because
+    # nobody in this simulator has a taste that depends on combinations of their own traits.
+    tt_cross_layers: int = 0
+    tt_average_penalty: float = 0.3  # like λ_avg, but pulling toward what the profile suggests
+    tt_taste_penalty: float = 0.5  # like λ_taste, the same way
+    tt_weight_penalty: float = 1.0  # higher = slower to believe a trait matters
+    tt_match_weight: float = 0.3  # λ: how much predicting matches counts next to predicting likes
+    tt_unknown_share: float = 0.05  # share of people whose ID is hidden in each training step
+    tt_learning_rate: float = 0.03
+    tt_steps: int = 50  # training steps per night, starting from yesterday's numbers
 
 
 # Exposure target: the share of the other side an average user sees while browsing over a

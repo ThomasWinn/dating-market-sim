@@ -172,3 +172,13 @@ def test_every_ranker_runs_with_uneven_sides(name):
 def test_symmetric_evens_out_the_headcount():
     cfg = symmetric(Config(n_a=600, n_b=400))
     assert (cfg.n_a, cfg.n_b) == (500, 500)
+
+
+def test_rankers_are_told_which_swipes_answer_a_like():
+    world, days = build_world(CFG, seed=0), []
+    ranker = RandomRanker()
+    ranker.observe = days.append
+    res = simulate(world, ranker)
+    for day, swipes in enumerate(days):
+        assert swipes.answering.sum() == (res.inbox["day_reviewed"] == day).sum()
+        assert (~swipes.answering).sum() == (res.browse["day"] == day).sum()

@@ -151,6 +151,7 @@ export function reasonText(ranker, r1, r2, isExploration) {
     case "recon":
       return reconReason(r1, r2);
     case "mf":
+    case "two_tower":
       return `Our guess: ${mutualChance(r1, r2)}`;
     case "one_sided_oracle":
       return `${pct(r1)} chance you like them`;

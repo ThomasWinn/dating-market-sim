@@ -758,3 +758,22 @@ its guesses, which waits for Phase 2.
 people Elo never showed. Elo shows everyone at least 10 times here, so that didn't happen. Popularity's
 logs do it instead: 11% of men were shown under 10 times, and the model overestimates how often women
 like the people it hasn't seen (7.7% vs. 5.6%).
+
+## Step 15: The two-tower model
+
+**What:** `rankers/two_tower.py`, Hinge's design in PyTorch, trained further every night. Design:
+`docs/superpowers/specs/2026-12-26-two-tower-design.md`. Settings were chosen on seeds 100 and up; reported
+numbers use seeds 0 and up. Results are in the README.
+
+**What went wrong on the way:**
+- **It overfit badly at first,** with like chances down to 10⁻¹⁴. Shrinking the raw weights didn't fix it.
+  Penalizing how far each person's output moves from what their profile alone gives did: people
+  start as their profile suggests, and swipes have to argue them away from it.
+- **"Remove profiles" was the wrong test of what profiles add.** It lost up to 30% of matches in early tuning, which
+  looked like a big win for profiles. The day-by-day numbers showed both versions learned taste about equally
+  well, but without profiles everyone got the same top 10% of people. Shuffling profiles is the fair test.
+- **A test caught a bias in the published loss.** Dropping unanswered likes but keeping every pass pushed
+  P(likes back) down to 26% where the truth was 38%. Answered likes now stand in for the unanswered.
+
+**Plan's guess vs. result:** the plan expected the two-tower to win on newcomers and asked whether the best
+offline score makes the most matches. It does win on newcomers. Offline scores didn't pick the winner.
