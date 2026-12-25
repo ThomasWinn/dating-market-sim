@@ -33,6 +33,7 @@ import numpy as np
 import pandas as pd
 
 from rankers.base import MarketState, Ranker, Swipes
+from sim.life import Life
 from sim.preferences import OTHER, SIDE_ID, SIDES, World, rng_for
 
 
@@ -105,6 +106,7 @@ class SimResult:
     inbox: dict[str, np.ndarray]  # one row per like sent; day_reviewed = -1 if never reviewed
     matched: np.ndarray  # (n_a, n_b) bool
     exposure: dict[str, np.ndarray]  # per user: share of the other side they've seen
+    life: Life | None = None  # who came and went, if the config asked for it
 
     def to_frames(self) -> tuple[pd.DataFrame, pd.DataFrame]:
         """Event logs as DataFrames (the training data for Phases 3-4)."""
@@ -131,6 +133,8 @@ class Market:
         self.likes_received = {s: np.zeros(world.n(s), int) for s in SIDES}
         self.inbox = {s: Inbox.empty() for s in SIDES}
         self.arriving: dict[str, tuple] = {}  # today's likes, delivered to inboxes tonight
+        self.life = Life(world) if world.cfg.life else None
+        self.news = {s: [] for s in SIDES}  # who got a like or a match today
         self.rng = rng_for(world.seed, "ranker")
         self.log = Log()
         ranker.reset(world, self.rng)
@@ -144,6 +148,8 @@ class Market:
             swipes = self.review(day) + self.browse(day)
             self.ranker.observe(_join_swipes(swipes))
             self.end_of_day()
+            if self.life:
+                self.come_and_go(day)
         self.review(self.cfg.days)
         self.end_of_day()
         return SimResult(
@@ -153,6 +159,7 @@ class Market:
             inbox=Log._join(self.log.inbox),
             matched=self.matched,
             exposure={s: self.seen[s].mean(axis=1) for s in SIDES},
+            life=self.life,
         )
 
     def review(self, day: int) -> list[Swipes]:
@@ -184,6 +191,11 @@ class Market:
             self.seen[s][done.recipient, done.sender] = True
             self.matched_from(s)[done.recipient[liked_back], done.sender[liked_back]] = True
             self.log.add_inbox(SIDE_ID[s], done, day_reviewed=day, liked_back=liked_back)
+            if self.life:
+                pair = {s: done.recipient[liked_back], OTHER[s]: done.sender[liked_back]}
+                self.life.match(day, pair["a"], pair["b"])
+                for person_side, ids in pair.items():
+                    self.news[person_side].append(ids)
             side, answering = np.full(len(done), SIDE_ID[s]), np.ones(len(done), bool)
             swipes.append(Swipes(side, done.recipient, done.sender, liked_back, answering))
             self.inbox[s] = box.where(~take)
@@ -194,6 +206,8 @@ class Market:
         for s in SIDES:
             eligible[s] = ~self.seen[s]
             eligible[s][self.inbox[s].recipient, self.inbox[s].sender] = False
+            if self.life:
+                eligible[s] &= self.life.here[s][:, None] & self.life.here[OTHER[s]]
         state = MarketState(self.world, day, self.likes_received, eligible)
         swipes, new_likes = [], {}
         for s in SIDES:
@@ -224,6 +238,7 @@ class Market:
             o = OTHER[s]
             self.likes_received[o] += np.bincount(recipient, minlength=self.people[o].n)
             self.arriving[o] = (recipient, sender, day)
+            self.news[o].append(recipient)
         return swipes
 
     def end_of_day(self) -> None:
@@ -233,6 +248,16 @@ class Market:
             self.inbox[s] = Inbox.empty()
             if s in self.arriving:
                 self.inbox[s] = self.inbox[s].add(*self.arriving.pop(s))
+
+    def come_and_go(self, day: int) -> None:
+        """Tonight's joiners and leavers. A leaver's unread likes, both ways, go with them."""
+        self.life.end_of_day(day, {s: np.concatenate(self.news[s]) for s in SIDES})
+        self.news = {s: [] for s in SIDES}
+        for s in SIDES:
+            box, here = self.inbox[s], self.life.here
+            gone = ~here[s][box.recipient] | ~here[OTHER[s]][box.sender]
+            self.log.add_inbox(SIDE_ID[s], box.where(gone), day_reviewed=-1, liked_back=False)
+            self.inbox[s] = box.where(~gone)
 
 
 def _join_swipes(parts: list[Swipes]) -> Swipes:

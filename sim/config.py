@@ -49,6 +49,20 @@ SIDE_B = SideConfig(people="women", w_mean=0.72, like_rate_beta=(4, 36), accept_
 
 
 @dataclass(frozen=True)
+class LifeConfig:
+    """People joining late, conversations and people leaving. The rules are in life.py."""
+
+    newcomer_share: float = 0.1  # guess. 0 = everyone is there from the start
+    join_day: int = 3  # guess. Counted from 0, so this is day 4
+    # Tyson et al. 2016: 21% of women and 7% of men write to a match, so someone does
+    # 1 − 0.79 · 0.93 = 26.5% of the time. Zhang & Yasseri 2016: 51% of conversations go both ways.
+    talk_rate: float = 0.135  # 0.265 · 0.51. 0 = no conversations, so no couples either
+    number_rate: float = 0.19  # conversations that reach a phone number (Zhang & Yasseri 2016)
+    chat_days: int = 2  # guess: days from the match to swapping numbers
+    patience: tuple[int, int] | None = (4, 9)  # guess: quiet days before quitting. None = never
+
+
+@dataclass(frozen=True)
 class Config:
     # About 60% of Hinge users are men, by third-party estimates (Hinge doesn't publish it).
     n_a: int = 600  # men
@@ -56,6 +70,7 @@ class Config:
     days: int = 12
     side_a: SideConfig = SIDE_A
     side_b: SideConfig = SIDE_B
+    life: LifeConfig | None = None  # None = the basic market
 
     # Population (formulas in population.py)
     ideal_self_similarity: float = 0.5  # ρ: ideal = ρ·own + (1 − ρ)·random. Higher = "like me"

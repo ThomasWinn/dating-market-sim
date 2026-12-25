@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from sim.life import QUIT
+
 
 def gini(x: np.ndarray) -> float:
     """Gini = Σ_i (2i − n − 1) · x_(i) / (n · Σ x), with x sorted ascending and i = 1..n.
@@ -35,6 +37,13 @@ def summarize(world, res) -> dict[str, float]:
     s_accept_rate        likes returned / likes read
     s_exposure           mean over users of share of the other side seen
     s_u_decile_d         mean matches for the d-th tenth of side s by hidden appeal u
+
+    With real life on (see life.py):
+    chats                matches where both people wrote
+    couples              pairs who swapped numbers and left
+    s_quit_pct           100 · share of side s who gave up
+    newcomer_matches     matches per newcomer from the day after they joined
+    regular_matches      matches per other person over the same days
     """
     m = res.matched
     browse, inbox = res.browse, res.inbox
@@ -75,4 +84,21 @@ def summarize(world, res) -> dict[str, float]:
         }
         for d, v in enumerate(by_decile(matches[s], people.u)):
             out[f"{s}_u_decile_{d}"] = float(v)
-    return out
+    return out | (life_summary(res.life) if res.life else {})
+
+
+def life_summary(life) -> dict[str, float]:
+    chats, new = life.chats, {s: life.joined[s] > 0 for s in ("a", "b")}
+    # Newcomers' first possible match is the day after they join. Count everyone from there.
+    late = chats["day"] > life.cfg.join_day
+    got = {s: np.bincount(chats[s][late], minlength=len(new[s])) for s in new}
+    is_new = np.concatenate([new["a"], new["b"]])
+    got = np.concatenate([got["a"], got["b"]])
+    return {
+        "chats": int(chats["talked"].sum()),
+        "couples": int(chats["couple"].sum()),
+        "a_quit_pct": 100 * float((life.why["a"] == QUIT).mean()),
+        "b_quit_pct": 100 * float((life.why["b"] == QUIT).mean()),
+        "newcomer_matches": float(got[is_new].mean()) if is_new.any() else 0.0,
+        "regular_matches": float(got[~is_new].mean()),
+    }
