@@ -41,8 +41,11 @@ export function headline(people, name) {
   if (name === "random" || !people.results.random) return `${label} made ${count(matches)} matches. ${nobody}`;
   const change = Math.round(100 * (matches / people.results.random.summary.matches - 1));
   const versus = change ? `${Math.abs(change)}% ${change > 0 ? "more" : "fewer"} matches than random` : "as many matches as random";
-  const best = !cheats(name) && chartRows(people, MEASURES.matches)[0].name === name;
-  return `${label} made ${versus}${best ? ", the most of any real algorithm" : ""}. ${nobody}`;
+  // Within 1% of the best is a tie: that's well inside the luck of one run.
+  const real = chartRows(people, MEASURES.matches).filter((r) => !r.cheats);
+  const first = real.filter((r) => r.value >= 0.99 * real[0].value).map((r) => r.name);
+  const rank = !first.includes(name) ? "" : `, ${first.length > 1 ? "tied for " : ""}the most of any real algorithm`;
+  return `${label} made ${versus}${rank}. ${nobody}`;
 }
 
 export function why(name, { dead_like_share }) {
@@ -51,7 +54,7 @@ export function why(name, { dead_like_share }) {
     random: "It treats everyone the same, so likes are spread out. But most of the people it shows aren't a good fit.",
     popularity: `It sends everyone to the same few people, who can't read that many likes. ${unread} of likes were never read.`,
     elo: "It shows people with a similar rating to yours. That spreads likes out, but it knows nothing about your type.",
-    recon: "It learns your type from the profiles you like. Profiles say little about who people really like, so it doesn't help much.",
+    recon: "It learns your type from the profiles you like. Profiles say little about who people really like, so here it doesn't help.",
     mf: "It learns from everyone's likes: if you and someone else like the same people, you get shown what they liked. Someone new has no likes to learn from.",
     two_tower: "It learns from likes and from profiles, and asks if they'd like you back. The profile helps it place someone new.",
     one_sided_oracle: "It knows exactly who you'd like, but not if they'd like you. No real app could know this.",

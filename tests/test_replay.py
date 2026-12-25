@@ -196,11 +196,13 @@ def test_people_file_has_each_persons_results_under_every_ranker(tmp_path, world
         assert mine["likes"][side] == likes.tolist()
 
 
-def test_replay_says_who_came_and_went():
+def test_replay_says_who_came_and_went(tmp_path):
     cfg = Config(n_a=120, n_b=80, days=8, life=LifeConfig())
     world = build_world(cfg, 0)
     replay, res = build_replay(world, RandomRanker()), simulate(world, RandomRanker())
     life = replay["life"]
+    export(tmp_path, cfg, 0, {"random": RandomRanker})
+    assert json.loads((tmp_path / "people.json").read_text())["join_day"] == cfg.life.join_day
     for i, s in enumerate(SIDES):
         assert life["joined"][i] == res.life.joined[s].tolist()
         assert life["left"][i] == res.life.left[s].tolist()

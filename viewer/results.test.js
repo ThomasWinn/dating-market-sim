@@ -49,6 +49,13 @@ test("the headline compares with random, in words that match the numbers", () =>
   assert.doesNotMatch(cheat, /real algorithm/);
 });
 
+test("a photo finish is called a tie, not a win", () => {
+  const p = people();
+  p.results.mf = { ...p.results.two_tower, summary: summary(1801, 20, 0.4) };
+  p.rankers[3].available = true;
+  for (const name of ["mf", "two_tower"]) assert.match(headline(p, name), /tied for the most of any real algorithm/);
+});
+
 test("every algorithm has a reason, and its numbers come from the run", () => {
   const p = people();
   for (const name of ["random", "popularity", "elo", "recon", "mf", "two_tower", "one_sided_oracle", "reciprocal_oracle"]) {

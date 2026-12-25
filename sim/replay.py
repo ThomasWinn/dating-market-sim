@@ -242,6 +242,7 @@ def export(
             }
             for s in SIDES
         },
+        "join_day": cfg.life.join_day if cfg.life else None,
         "results": {name: results(replay) for name, replay in replays.items()},
     }
 

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dating market simulator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="tags" aria-hidden="true"></div>
+
+    <!-- Shown until main.js has something to draw, so it also covers a page that can't start. -->
+    <section id="message" class="panel card">
+      <h1>Dating market simulator</h1>
+      <p id="message-text">Loading the saved runs. If this message stays, there's nothing to load yet, or the page was opened as a file.</p>
+      <div id="message-help">
+        <p>Run these from the project folder, then open <a href="http://localhost:8000">localhost:8000</a>:</p>
+        <pre>uv run python experiments/export_replay.py
+python3 -m http.server --directory viewer 8000</pre>
+        <p>You also need to be online: the 3D library loads from the web.</p>
+      </div>
+    </section>
+
+    <section id="welcome" class="panel card" hidden>
+      <h2>Who gets matched?</h2>
+      <p>1,000 made-up people are on a dating app. The app decides who sees whom. Change how it decides, and watch who ends up with a match and who gets left out.</p>
+      <div class="row">
+        <button id="start-tour" type="button" class="main">Take the 1-minute tour</button>
+        <button id="skip-tour" type="button">Look around myself</button>
+      </div>
+    </section>
+
+    <section id="top" class="panel" hidden>
+      <h1>Dating market simulator</h1>
+      <form id="search" role="search">
+        <input id="find" type="search" placeholder="Find someone, like Woman 52" aria-label="Find someone" autocomplete="off" aria-describedby="find-error" />
+        <p id="find-error" class="soft" role="alert" hidden></p>
+      </form>
+      <label class="field">Algorithm <select id="ranker"></select></label>
+      <p id="blurb" class="soft"></p>
+      <div id="stats"></div>
+      <label class="check"><input id="life" type="checkbox" /> <span>Real life <span class="soft">people join, talk and leave</span></span></label>
+      <div class="row">
+        <button id="results" type="button" aria-pressed="false">Compare results</button>
+        <button id="tour" type="button">Tour</button>
+        <button id="home" type="button">Overview</button>
+      </div>
+      <details id="key">
+        <summary>Color key</summary>
+        <h3>Big figures are people</h3>
+        <ul>
+          <li><i style="background: #2f86f6"></i>Man with at least one match</li>
+          <li><i style="background: #a9bede"></i>Man with no match yet</li>
+          <li><i style="background: #ff4f9e"></i>Woman with at least one match</li>
+          <li><i style="background: #e3b1c8"></i>Woman with no match yet</li>
+        </ul>
+        <h3>Small figures are likes</h3>
+        <ul>
+          <li><i class="s" style="background: #2f86f6b0"></i>Like sent by a man</li>
+          <li><i class="s" style="background: #ff4f9eb0"></i>Like sent by a woman</li>
+          <li><i class="s" style="background: #7a5cf0"></i>Like sent by the person you clicked</li>
+          <li><i class="s" style="background: #8d8a96"></i>Like that was never read</li>
+        </ul>
+        <h3>Around people</h3>
+        <ul>
+          <li><i class="heart">♥</i>Got a match that morning</li>
+          <li><i class="s" style="background: linear-gradient(90deg, #2f86f6 50%, #ff4f9e 50%)"></i>Small figures by a heart: their matches</li>
+          <li><i style="background: #ffb81c"></i>Crown: top 5 most liked that day</li>
+          <li><i class="tall"></i>Tower: one day of likes for one person</li>
+        </ul>
+        <div id="life-key">
+          <h3>Real life</h3>
+          <ul>
+            <li><i class="leaf"></i>Two leaves: joined on day <span id="join-day"></span></li>
+            <li><i class="talk">…</i>This match is talking</li>
+            <li><i class="s" style="background: #e3b1c8"></i>Pale match: nobody wrote, or no reply</li>
+            <li><i class="heart">♥</i>Floats away: found someone and left</li>
+            <li><i style="background: #8d8a96"></i>Turns gray: gave up and left</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <aside id="side" class="panel" aria-label="Details" hidden></aside>
+
+    <section id="bar" class="panel" hidden>
+      <p id="caption" aria-live="polite"></p>
+      <div id="tour-buttons" class="row" hidden>
+        <span id="tour-step" class="soft"></span>
+        <button id="tour-next" type="button" class="main">Next</button>
+        <button id="tour-stop" type="button">End tour</button>
+      </div>
+      <div id="controls">
+        <button id="play" type="button">Pause</button>
+        <span id="day"></span>
+        <input id="timeline" type="range" min="0" step="0.01" aria-label="Day" />
+        <select id="speed" aria-label="Speed">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+        </select>
+      </div>
+      <p id="help" class="soft"><b>Fly:</b> W A S D, Q down, E up, Shift faster. Drag to look, scroll to move in. Click anyone.</p>
+    </section>
+  </body>
+</html>
