@@ -9,7 +9,7 @@ from rankers.elo import EloRanker
 from rankers.mf import MFRanker
 from rankers.recon import ReconRanker
 from rankers.two_tower import TwoTowerRanker
-from sim.config import AGE_RANGE, TRAITS, Config
+from sim.config import AGE_RANGE, TRAITS, Config, LifeConfig
 from sim.market import simulate
 from sim.metrics import summarize
 from sim.preferences import OTHER, SIDES, build_world, hidden_fit, visible_fit
@@ -177,6 +177,41 @@ def test_people_file_describes_everyone(tmp_path):
     for s, n in zip(SIDES, (72, 48)):
         assert np.shape(people["sides"][s]["traits"]) == (n, len(TRAITS))
         assert len(people["sides"][s]["appeal"]) == n
+
+
+def test_people_file_has_each_persons_results_under_every_ranker(tmp_path, world):
+    export(tmp_path, CFG, 0, {"random": RandomRanker, "popularity": PopularityRanker})
+    results = json.loads((tmp_path / "people.json").read_text())["results"]
+    assert list(results) == ["random", "popularity"]
+    res = simulate(world, PopularityRanker())
+    mine = results["popularity"]
+    assert mine["summary"]["matches"] == res.matched.sum()
+    assert mine["matches"] == [res.matched.sum(1).tolist(), res.matched.sum(0).tolist()]
+    for side in (0, 1):
+        n = (72, 48)[side]
+        to_me = res.browse["side"] == 1 - side
+        shown = np.bincount(res.browse["shown"][to_me], minlength=n)
+        likes = np.bincount(res.browse["shown"][to_me & res.browse["liked"]], minlength=n)
+        assert mine["shown"][side] == shown.tolist()
+        assert mine["likes"][side] == likes.tolist()
+
+
+def test_replay_says_who_came_and_went():
+    cfg = Config(n_a=120, n_b=80, days=8, life=LifeConfig())
+    world = build_world(cfg, 0)
+    replay, res = build_replay(world, RandomRanker()), simulate(world, RandomRanker())
+    life = replay["life"]
+    for i, s in enumerate(SIDES):
+        assert life["joined"][i] == res.life.joined[s].tolist()
+        assert life["left"][i] == res.life.left[s].tolist()
+        assert life["why"][i] == res.life.why[s].tolist()
+    assert life["chats"] == {k: v.tolist() for k, v in res.life.chats.items()}
+    assert replay["summary"]["chats"] == sum(life["chats"]["talked"])
+    json.dumps(replay)  # no numpy numbers left behind
+
+
+def test_the_basic_market_has_no_life_in_its_replay(world):
+    assert "life" not in build_replay(world, RandomRanker())
 
 
 def test_stub_is_unavailable_and_its_old_file_is_removed(tmp_path):

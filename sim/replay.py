@@ -18,6 +18,9 @@ RECON knows nobody's type until their first like. Its reason for that direction 
 profile_fit and hidden_fit say how well y suits x's type, as a percentile among everyone x could
 see: 1 is the best. Both are the truth from the simulator, so they show what a ranker missed.
 
+With real life on (sim/life.py), `life` says when each person joined and left (-1 = never) and why, and
+what became of each match. people.json adds everyone's results under every ranker.
+
 Recording never draws from the ranker's random generator, so a recorded run is identical to an
 unrecorded one.
 """
@@ -74,6 +77,24 @@ CATALOG = [
         "Knows both sides' true preferences and shows your likeliest matches.",
     ),
 ]
+
+SUMMARY = (
+    "matches",
+    "zero_match_pct",
+    "dead_like_share",
+    "chats",
+    "couples",
+    "a_quit_pct",
+    "b_quit_pct",
+    "newcomer_first_day",
+    "newcomer_matches",
+    "regular_matches",
+)
+LIFE_PER_PERSON = ("joined", "left", "why")
+TABLES = {
+    "browse": ("side", "shown", "liked"),
+    "inbox": ("side", "recipient", "sender", "liked_back"),
+}
 
 
 def midrank_percentile(x: np.ndarray) -> np.ndarray:
@@ -151,17 +172,39 @@ def build_replay(world: World, ranker: Ranker) -> dict:
             shown_fit[mine] = pct[s][b["viewer"][mine], b["shown"][mine]]
         fits[name] = shown_fit.round(2).tolist()
     summary = summarize(world, res)
+    life = {}
+    if res.life:
+        who = {k: [getattr(res.life, k)[s].tolist() for s in SIDES] for k in LIFE_PER_PERSON}
+        life = {"life": who | {"chats": {k: v.tolist() for k, v in res.life.chats.items()}}}
     return {
         "ranker": ranker.name,
         "n": n,
         "seed": world.seed,
-        "summary": {k: summary[k] for k in ("matches", "zero_match_pct", "dead_like_share")},
+        "summary": {k: summary[k] for k in SUMMARY if k in summary},
         "explore_slots": exploration_slots(cfg.list_len, cfg.explore_frac)
         if ranker.explore
         else [],
         "browse": {k: v.astype(int).tolist() for k, v in b.items()} | {"r1": r1, "r2": r2} | fits,
         "inbox": {k: v.astype(int).tolist() for k, v in res.inbox.items()},
-    }
+    } | life
+
+
+def results(replay: dict) -> dict:
+    """One ranker's results: its summary, and per side how each person did."""
+    browse, inbox = ({k: np.array(replay[t][k]) for k in keys} for t, keys in TABLES.items())
+    out = {"summary": replay["summary"], "matches": [], "likes": [], "shown": []}
+    backs = inbox["liked_back"] == 1
+    for side, n in enumerate(replay["n"]):
+        to_me = browse["side"] == 1 - side
+        mine = inbox["side"] == side
+        given, got = inbox["recipient"][backs & mine], inbox["sender"][backs & ~mine]
+        for key, ids in (
+            ("matches", np.concatenate([given, got])),
+            ("likes", browse["shown"][to_me & (browse["liked"] == 1)]),
+            ("shown", browse["shown"][to_me]),
+        ):
+            out[key].append(np.bincount(ids, minlength=n).tolist())
+    return out
 
 
 def export(
@@ -199,6 +242,7 @@ def export(
             }
             for s in SIDES
         },
+        "results": {name: results(replay) for name, replay in replays.items()},
     }
 
     out.mkdir(parents=True, exist_ok=True)
