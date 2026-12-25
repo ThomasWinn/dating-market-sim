@@ -49,6 +49,17 @@ export function indexReplay(raw, people) {
   return { ...raw, n, days, likesByDay, matchesByDay, expiredByDay, matchDay, likeRow };
 }
 
+export const COUPLE = 1; // why someone left, as in sim/life.py
+export const QUIT = 2;
+
+// What became of a match in real life: {day, talked, couple}. Undefined if they never matched.
+export function chatOf(replay, side, id, otherId) {
+  const { a, b, day, talked, couple } = replay.life.chats;
+  replay.chatRow ??= new Map(a.map((_, i) => [pairKey(replay.n, 0, a[i], b[i]), i]));
+  const i = replay.chatRow.get(pairKey(replay.n, side, id, otherId));
+  return i === undefined ? undefined : { day: day[i], talked: talked[i] === 1, couple: couple[i] === 1 };
+}
+
 export function matchCounts(replay, day) {
   const counts = replay.n.map((size) => new Uint16Array(size));
   for (const { side, from, to } of replay.matchesByDay.slice(0, day + 1).flat()) {
@@ -60,7 +71,10 @@ export function matchCounts(replay, day) {
 
 export function statsThrough(replay, day) {
   const counts = matchCounts(replay, day);
-  const unmatched = counts.flatMap((c) => [...c]).filter((c) => c === 0).length;
+  const { life } = replay;
+  const joined = (side, id) => !life || life.joined[side][id] <= day;
+  const around = counts.flatMap((c, side) => [...c].filter((_, id) => joined(side, id)));
+  const unmatched = around.filter((c) => c === 0).length;
 
   // Unread share = likes that expired and whose pair still hasn't matched / likes due by today.
   const due = replay.likesByDay.slice(0, day).flat().length;
@@ -71,8 +85,20 @@ export function statsThrough(replay, day) {
 
   return {
     matches: replay.matchesByDay.slice(0, day + 1).flat().length,
-    zeroMatchPct: (100 * unmatched) / (replay.n[0] + replay.n[1]),
+    zeroMatchPct: (100 * unmatched) / around.length,
     unreadPct: due ? (100 * unread) / due : 0,
+    ...(life && lifeStats(life, day)),
+  };
+}
+
+// People are gone from the morning after their last day.
+function lifeStats({ chats, left, why }, day) {
+  const gone = (side, reason) =>
+    why[side].filter((w, id) => w === reason && left[side][id] < day).length;
+  return {
+    chats: chats.day.filter((d, i) => d <= day && chats.talked[i]).length,
+    couples: gone(0, COUPLE),
+    gaveUp: gone(0, QUIT) + gone(1, QUIT),
   };
 }
 

@@ -1,4 +1,4 @@
-import { defaultPicks, indexReplay, personHistory, statsThrough } from "./replay.js";
+import { defaultPicks, indexReplay, personHistory, statsThrough } from "../replay.js";
 import { createScene } from "./scene.js";
 
 const SECONDS_PER_DAY = 4; // at 1x
@@ -32,8 +32,8 @@ function showMessage(text, { help }) {
 }
 
 async function fetchJson(name) {
-  const response = await fetch(`data/${name}.json`, { cache: "no-cache" });
-  if (!response.ok) throw new Error(`data/${name}.json: ${response.status}`);
+  const response = await fetch(`../data/${name}.json`, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`../data/${name}.json: ${response.status}`);
   return response.json();
 }
 

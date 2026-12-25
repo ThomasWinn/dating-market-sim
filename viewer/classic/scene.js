@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-import { crowdLayout, matchCounts, sampleLikes } from "./replay.js";
+import { crowdLayout, matchCounts, sampleLikes } from "../replay.js";
 
 const COLORS = [new THREE.Color(0x4da3ff), new THREE.Color(0xff6fb1)]; // men, women
 const BACKGROUND = 0x0d0f16;

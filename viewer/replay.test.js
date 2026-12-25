@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
+  chatOf,
   crowdLayout,
   defaultPicks,
   indexReplay,
@@ -248,6 +249,50 @@ test(
       const { summary, ...rest } = load(name);
       const got = statsThrough(indexReplay(rest, people), people.days);
       assertStats(got, summary.matches, summary.zero_match_pct, 100 * summary.dead_like_share);
+      assert.equal(people.results[name].summary.matches, summary.matches);
+    }
+    const life = load("life/people");
+    for (const { name } of life.rankers.filter((r) => r.available)) {
+      const { summary, ...rest } = load(`life/${name}`);
+      const got = statsThrough(indexReplay(rest, life), life.days);
+      assertStats(got, summary.matches, summary.zero_match_pct, 100 * summary.dead_like_share);
+      const [men, women] = life.n;
+      const quit = (men * summary.a_quit_pct + women * summary.b_quit_pct) / 100;
+      assert.deepEqual([got.chats, got.couples], [summary.chats, summary.couples]);
+      assert.ok(Math.abs(got.gaveUp - quit) < 0.01);
     }
   },
 );
+
+// Real life: B2 joins on day 1. A1 gives up after day 0. A0 and B0 talked and left after day 1.
+const lifeReplay = () => {
+  const r = raw();
+  r.life = {
+    joined: [[0, 0], [0, 0, 1]],
+    left: [[1, 0], [1, -1, -1]],
+    why: [[1, 2], [1, 0, 0]],
+    chats: { a: [0], b: [0], day: [1], talked: [1], couple: [1] },
+  };
+  return indexReplay(r, PEOPLE);
+};
+
+test("real life counts conversations, couples and people who gave up, by day", () => {
+  const r = lifeReplay();
+  const pick = (d) => (({ chats, couples, gaveUp }) => [chats, couples, gaveUp])(statsThrough(r, d));
+  assert.deepEqual(pick(0), [0, 0, 0]);
+  assert.deepEqual(pick(1), [1, 0, 1]); // gone the morning after their last day
+  assert.deepEqual(pick(2), [1, 1, 1]);
+});
+
+test("people who haven't joined yet don't count as having no match", () => {
+  assertStats(statsThrough(lifeReplay(), 0), 0, 100, 0);
+  // Day 1: A0 and B0 matched. A1, B1 and the newcomer B2 have nobody: 3 of 5.
+  assertStats(statsThrough(lifeReplay(), 1), 1, 60, 50);
+});
+
+test("each match says whether they talked", () => {
+  const r = lifeReplay();
+  assert.deepEqual(chatOf(r, 0, 0, 0), { day: 1, talked: true, couple: true });
+  assert.deepEqual(chatOf(r, 1, 0, 0), { day: 1, talked: true, couple: true });
+  assert.equal(chatOf(r, 0, 1, 1), undefined);
+});
