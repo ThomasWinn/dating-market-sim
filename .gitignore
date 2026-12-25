@@ -11,3 +11,6 @@ wheels/
 
 # Datasets we may not redistribute
 /data/
+
+# Exported runs for the viewer (regenerate with experiments/export_replay.py)
+/viewer/data/

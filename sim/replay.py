@@ -1,0 +1,160 @@
+"""Save finished runs for the browser viewer: every profile shown, every like, and why each
+profile was shown.
+
+The reason is two numbers per profile shown, r1 and r2, from what the ranker knew that morning.
+x is the viewer and y is the person shown:
+
+    random              0, 0
+    popularity          likes y had received, 0
+    elo                 x's rating percentile, y's rating percentile
+    recon               compat(x → y), compat(y → x)
+    one_sided_oracle    P(x likes y), 0
+    reciprocal_oracle   P(x likes y), P(y likes x)
+
+Recording never draws from the ranker's random generator, so a recorded run is identical to an
+unrecorded one.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from rankers.base import MarketState, Ranker, exploration_slots
+from rankers.recon import compatibility, preference_profiles
+from sim.config import TRAITS, Config
+from sim.market import simulate
+from sim.metrics import summarize
+from sim.preferences import OTHER, SIDE_ID, SIDES, World, build_world
+from sim.runner import RANKERS
+
+# (name, label, blurb), in the order the viewer's picker lists them.
+CATALOG = [
+    ("random", "Random", "Shows people in a random order. The baseline to beat."),
+    ("popularity", "Popularity", "Shows whoever has the most likes first."),
+    ("elo", "Elo", "Shows people whose rating is similar to yours."),
+    (
+        "recon",
+        "RECON",
+        "Learns your type from who you've liked, and shows people who fit both ways.",
+    ),
+    (
+        "one_sided_oracle",
+        "One-sided (cheating)",
+        "Knows exactly who you'd like, but ignores whether they'd like you.",
+    ),
+    (
+        "reciprocal_oracle",
+        "Reciprocal (cheating)",
+        "Knows both sides' true preferences and shows your likeliest matches.",
+    ),
+]
+
+
+def midrank_percentile(x: np.ndarray) -> np.ndarray:
+    """(count below + half the count equal, itself included) / n. Ties share one percentile."""
+    s = np.sort(x)
+    return (np.searchsorted(s, x, "left") + np.searchsorted(s, x, "right")) / (2 * len(x))
+
+
+def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray, np.ndarray]:
+    """r1 and r2 for every (viewer, candidate) pair, each broadcastable to (n, n)."""
+    other, zero = OTHER[side], np.zeros((1, 1))
+    match ranker.name:
+        case "random":
+            return zero, zero
+        case "popularity":
+            # The market adds to likes_received in place later today, so copy it now.
+            return state.likes_received[other][None, :].copy(), zero
+        case "elo":
+            me, them = (midrank_percentile(ranker.rating[s]) for s in (side, other))
+            return me[:, None], them[None, :]
+        case "recon":
+            mine, theirs = (preference_profiles(ranker.counts[s]) for s in (side, other))
+            return (
+                compatibility(mine, ranker.bins[other]),
+                compatibility(theirs, ranker.bins[side]).T,
+            )
+        case "one_sided_oracle":
+            return state.world.probs(side), zero
+        case "reciprocal_oracle":
+            return state.world.probs(side), state.world.probs(other).T
+    raise ValueError(f"No reason defined for ranker {ranker.name!r}")
+
+
+def build_replay(world: World, ranker: Ranker) -> dict:
+    """Run the ranker and return everything the viewer needs, ready for JSON."""
+    n, cfg = world.cfg.n_per_side, world.cfg
+    reasons = np.zeros((cfg.days, 2, n, cfg.list_len, 2))  # [day, side, viewer, position]
+    lists = ranker.lists
+    rows = np.arange(n)[:, None]
+
+    def lists_with_reasons(side, state, eligible, k):
+        shown = lists(side, state, eligible, k)
+        for i, r in enumerate(_reasons(ranker, side, state)):
+            reasons[state.day, SIDE_ID[side], ..., i] = np.broadcast_to(r, (n, n))[rows, shown]
+        return shown
+
+    ranker.lists = lists_with_reasons
+    res = simulate(world, ranker)
+
+    b = res.browse
+    r = reasons[b["day"], b["side"], b["viewer"], b["position"]].round(4)
+    summary = summarize(world, res)
+    return {
+        "ranker": ranker.name,
+        "summary": {k: summary[k] for k in ("matches", "zero_match_pct", "dead_like_share")},
+        "explore_slots": exploration_slots(cfg.list_len, cfg.explore_frac)
+        if ranker.explore
+        else [],
+        "browse": {k: v.astype(int).tolist() for k, v in b.items()}
+        | {"r1": r[:, 0].tolist(), "r2": r[:, 1].tolist()},
+        "inbox": {k: v.astype(int).tolist() for k, v in res.inbox.items()},
+    }
+
+
+def export(
+    out: Path, cfg: Config, seed: int, rankers: dict[str, type[Ranker]] = RANKERS
+) -> dict[str, bool]:
+    """Write people.json and one <ranker>.json per finished ranker. Returns name -> available.
+
+    A ranker that isn't in `rankers`, or still raises NotImplementedError, is marked unavailable
+    and its old file is removed. Any other error stops the export before anything is written.
+    """
+    world = build_world(cfg, seed)
+    replays = {}
+    for name, _, _ in CATALOG:
+        if name in rankers:
+            try:
+                replays[name] = build_replay(world, rankers[name]())
+            except NotImplementedError:
+                pass
+    available = {name: name in replays for name, _, _ in CATALOG}
+
+    people = {
+        "n": cfg.n_per_side,
+        "days": cfg.days,
+        "seed": seed,
+        "traits": list(TRAITS),
+        "rankers": [
+            {"name": name, "label": label, "blurb": blurb, "available": available[name]}
+            for name, label, blurb in CATALOG
+        ],
+        "sides": {
+            s: {
+                "appeal": midrank_percentile(getattr(world, s).u).round(4).tolist(),
+                "traits": getattr(world, s).traits.round(4).tolist(),
+            }
+            for s in SIDES
+        },
+    }
+
+    out.mkdir(parents=True, exist_ok=True)
+    for name in available:
+        path = out / f"{name}.json"
+        if name in replays:
+            path.write_text(json.dumps(replays[name], separators=(",", ":")))
+        else:
+            path.unlink(missing_ok=True)
+    (out / "people.json").write_text(json.dumps(people, separators=(",", ":")))
+    return available
