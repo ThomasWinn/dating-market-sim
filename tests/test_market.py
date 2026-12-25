@@ -72,7 +72,10 @@ def test_matches_are_mutual_likes(run):
     world, res, _, inbox = run
     a, b = np.nonzero(res.matched)
     assert len(a) > 0
-    assert world.DA[a, b].all() and world.DB[b, a].all()
+    # Somebody liked first, and the other one liked back.
+    a_first = world.DA[a, b] & world.DB_back[b, a]
+    b_first = world.DB[b, a] & world.DA_back[a, b]
+    assert (a_first | b_first).all()
     # ...and each one came from a like-back in somebody's inbox.
     backs = inbox[inbox.liked_back]
     pairs = set(
@@ -104,6 +107,13 @@ def test_random_ranker_realizes_target_like_rates(side, run):
     assert summarize(world, res)[f"{side}_like_rate"] == pytest.approx(
         people.like_rate.mean(), abs=0.03
     )
+
+
+def test_likes_are_accepted_at_the_real_rate_in_a_run():
+    worlds = (build_world(Config(), seed) for seed in range(3))
+    rows = pd.DataFrame([summarize(w, simulate(w, RandomRanker())) for w in worlds]).mean()
+    assert rows.a_accept_rate == pytest.approx(0.406, abs=0.03)  # Celdir et al.
+    assert rows.b_accept_rate == pytest.approx(0.092, abs=0.015)
 
 
 def test_symmetric_market_gives_symmetric_sides():

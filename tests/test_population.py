@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from sim.config import FITNESS, SIDE_A, SIDE_B, Config, classroom, with_w
-from sim.population import make_side
+from sim.config import SIDE_A, SIDE_B, TRAITS, Config, classroom, with_w
+from sim.population import PEOPLE, make_side
 
 N = 5000
 CFG = Config()
@@ -15,14 +15,14 @@ def side(side_cfg=SIDE_A, cfg=CFG, seed=0):
 def test_shapes_and_ranges():
     s = side()
     assert s.u.shape == s.w.shape == s.like_rate.shape == s.attention.shape == (N,)
-    assert s.traits.shape == s.importance.shape == (N, 5)
-    assert s.ideals.shape == (N, 3)
+    assert s.traits.shape == s.importance.shape == s.ideals.shape == (N, len(TRAITS))
+    assert s.vibe.shape == s.wanted_vibe.shape == (N, CFG.vibe_dims)
     for arr in (s.w, s.traits, s.ideals):
         assert arr.min() >= 0 and arr.max() <= 1
     lo, hi = Config().like_rate_clip
     assert s.like_rate.min() >= lo and s.like_rate.max() <= hi
     assert s.attention.min() >= 5 and s.attention.max() <= 15
-    assert s.importance.min() > 0
+    assert s.importance.min() >= 0
 
 
 def test_same_seed_same_people():
@@ -31,11 +31,27 @@ def test_same_seed_same_people():
     np.testing.assert_array_equal(a.like_rate, b.like_rate)
 
 
-def test_fitness_partly_reveals_u():
+@pytest.mark.parametrize("side_cfg", [SIDE_A, SIDE_B])
+def test_traits_look_like_the_real_people(side_cfg):
+    s, real = side(side_cfg), PEOPLE["sides"][side_cfg.people]
+    # Cutting off below 0 and above 1 pulls lopsided traits in a little, so allow for that.
+    np.testing.assert_allclose(s.traits.mean(axis=0), real["mean"], atol=0.05)
+    np.testing.assert_allclose(s.traits.std(axis=0), real["sd"], atol=0.07)
+    corr = np.corrcoef(np.column_stack([s.u, s.traits]).T)  # row 0: with general appeal
+    np.testing.assert_allclose(corr, real["corr"], atol=0.08)
+
+
+def test_people_file_matches_the_trait_list():
+    """people.json is written by a script; a trait added to only one of them would misalign."""
+    assert PEOPLE["traits"] == list(TRAITS)
+
+
+def test_vibe_cannot_be_read_off_the_profile():
     s = side()
-    # The rank transform keeps the order but shrinks a correlation by ~sqrt(3/pi) = 0.977.
-    target = 0.977 * CFG.fitness_u_corr
-    assert np.corrcoef(s.u, s.traits[:, FITNESS])[0, 1] == pytest.approx(target, abs=0.03)
+    corr = np.corrcoef(np.column_stack([s.traits, s.u, s.vibe]).T)[
+        -CFG.vibe_dims :, : len(TRAITS) + 1
+    ]
+    assert np.abs(corr).max() < 0.06
 
 
 @pytest.mark.parametrize("side_cfg", [SIDE_A, SIDE_B])

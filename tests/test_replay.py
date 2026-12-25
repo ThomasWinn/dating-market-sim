@@ -77,7 +77,7 @@ def test_reciprocal_reason_is_both_true_chances(world):
     i = b["side"].index(1)  # a viewer on side B: catches a missing transpose
     v, s = b["viewer"][i], b["shown"][i]
     assert b["r1"][i] == pytest.approx(world.Q[v, s], abs=1e-4)
-    assert b["r2"][i] == pytest.approx(world.P[s, v], abs=1e-4)
+    assert b["r2"][i] == pytest.approx(world.P_back[s, v], abs=1e-4)
 
 
 def test_recon_reason_uses_both_directions(world):

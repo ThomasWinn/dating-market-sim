@@ -40,7 +40,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from sim.config import IDEAL_POINT, MORE_IS_BETTER, Config
+from sim.config import Config
 from sim.population import Side, make_side
 
 # Every random part of a run gets its own stream, so changing one part (say, the ranker)
@@ -54,28 +54,33 @@ def rng_for(seed: int, stream: str) -> np.random.Generator:
     return np.random.default_rng(child)
 
 
-def taste(viewers: Side, targets: Side) -> np.ndarray:
-    """(n_viewers, n_targets): how well each target fits each viewer's type."""
+def visible_fit(viewers: Side, targets: Side) -> np.ndarray:
+    """(n_viewers, n_targets): how close each target's profile is to each viewer's ideal."""
     out = np.zeros((viewers.n, targets.n))
-    for j, k in enumerate(IDEAL_POINT):
-        closeness = 1 - np.abs(viewers.ideals[:, j, None] - targets.traits[None, :, k])
+    for k in range(targets.traits.shape[1]):
+        closeness = 1 - np.abs(viewers.ideals[:, k, None] - targets.traits[None, :, k])
         out += viewers.importance[:, k, None] * closeness
-    for k in MORE_IS_BETTER:
-        out += viewers.importance[:, k, None] * targets.traits[None, :, k]
     return out
+
+
+def hidden_fit(viewers: Side, targets: Side) -> np.ndarray:
+    """(n_viewers, n_targets): how much each target has the vibe each viewer goes for."""
+    return viewers.wanted_vibe @ targets.vibe.T
 
 
 def _z(x: np.ndarray, axis: int | None = None) -> np.ndarray:
     return (x - x.mean(axis=axis, keepdims=True)) / x.std(axis=axis, keepdims=True)
 
 
-def scores(viewers: Side, targets: Side, chemistry: np.ndarray) -> np.ndarray:
-    # Standardize both parts so that w really is the share of weight on general appeal.
-    # Without this, whichever part has the larger raw spread would dominate regardless of w.
+def scores(viewers: Side, targets: Side, chemistry: np.ndarray, cfg: Config) -> np.ndarray:
+    # Standardize every part so that w and v really are shares. Without this, whichever part has
+    # the larger raw spread would dominate.
     appeal = _z(targets.u)[None, :]
-    fit = _z(taste(viewers, targets), axis=1)
+    v = cfg.visible_share
+    kind = np.sqrt(v) * _z(visible_fit(viewers, targets), axis=1)
+    kind += np.sqrt(1 - v) * _z(hidden_fit(viewers, targets), axis=1)
     w = viewers.w[:, None]
-    return w * appeal + (1 - w) * fit + chemistry
+    return w * appeal + (1 - w) * kind + chemistry
 
 
 def _sigmoid(x: np.ndarray) -> np.ndarray:
@@ -109,10 +114,24 @@ def calibrated_thresholds(
     return (lo + hi) / 2
 
 
-def like_probs(viewers: Side, targets: Side, chemistry: np.ndarray, temp: float) -> np.ndarray:
-    s = scores(viewers, targets, chemistry)
-    thr = calibrated_thresholds(s, viewers.like_rate, temp)
-    return _sigmoid((s - thr[:, None]) / temp)
+def like_logits(viewers: Side, targets: Side, chemistry: np.ndarray, cfg: Config) -> np.ndarray:
+    """Log-odds of each viewer liking each target while browsing."""
+    s = scores(viewers, targets, chemistry, cfg)
+    return (s - calibrated_thresholds(s, viewers.like_rate, cfg.temp)[:, None]) / cfg.temp
+
+
+def like_back_probs(logits: np.ndarray, likes_me: np.ndarray, accept_rate: float) -> np.ndarray:
+    """Chance of liking someone back once they've liked you: the same preferences with a lower bar.
+
+    likes_me[i, j] is the chance j likes i. One shift for the whole side, found by bisection, makes
+    accept_rate the share of likes received that would be returned. The shift is never negative.
+    """
+    lo, hi = 0.0, 30.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        rate = (likes_me * _sigmoid(logits + mid)).sum() / likes_me.sum()
+        lo, hi = (mid, hi) if rate < accept_rate else (lo, mid)
+    return _sigmoid(logits + lo)
 
 
 SIDES = ("a", "b")
@@ -128,13 +147,18 @@ class World:
     seed: int
     a: Side
     b: Side
-    P: np.ndarray  # (n_a, n_b) chance A likes B
-    Q: np.ndarray  # (n_b, n_a) chance B likes A
+    P: np.ndarray  # (n_a, n_b) chance A likes B while browsing
+    Q: np.ndarray  # (n_b, n_a) chance B likes A while browsing
+    P_back: np.ndarray  # (n_a, n_b) chance A likes B back after B liked A. Never below P
+    Q_back: np.ndarray  # (n_b, n_a) chance B likes A back after A liked B. Never below Q
     # Each person's answer about each other person, drawn once. Every view still has the true
     # probability, but looking twice gives the same answer, and every ranker faces the same
-    # coin flips, so differences between rankers are about ranking, not luck.
+    # coin flips, so differences between rankers are about ranking, not luck. One draw decides
+    # both answers, so anyone you'd like while browsing you'd also like back.
     DA: np.ndarray  # (n_a, n_b) bool: A would like B
     DB: np.ndarray  # (n_b, n_a) bool: B would like A
+    DA_back: np.ndarray  # (n_a, n_b) bool: A would like B back
+    DB_back: np.ndarray  # (n_b, n_a) bool: B would like A back
 
     def n(self, side: str) -> int:
         return self.a.n if side == "a" else self.b.n
@@ -143,6 +167,10 @@ class World:
         """Like chances oriented [viewer on `side`, candidate on the other side]."""
         return self.P if side == "a" else self.Q
 
+    def back_probs(self, side: str) -> np.ndarray:
+        """Like-back chances oriented [person on `side`, the one who liked them]."""
+        return self.P_back if side == "a" else self.Q_back
+
 
 def build_world(cfg: Config, seed: int) -> World:
     a = make_side(cfg.side_a, cfg, cfg.n_a, rng_for(seed, "pop_a"))
@@ -150,10 +178,25 @@ def build_world(cfg: Config, seed: int) -> World:
 
     # One-off chemistry, shared: if A and B click, it shows up in both directions.
     chemistry = rng_for(seed, "chemistry").normal(0, cfg.chemistry_sd, (a.n, b.n))
-    P = like_probs(a, b, chemistry, cfg.temp)
-    Q = like_probs(b, a, chemistry.T, cfg.temp)
+    a_logits = like_logits(a, b, chemistry, cfg)
+    b_logits = like_logits(b, a, chemistry.T, cfg)
+    P, Q = _sigmoid(a_logits), _sigmoid(b_logits)
+    P_back = like_back_probs(a_logits, Q.T, cfg.side_a.accept_rate)
+    Q_back = like_back_probs(b_logits, P.T, cfg.side_b.accept_rate)
 
     rng = rng_for(seed, "decisions")
-    DA = rng.random(P.shape) < P
-    DB = rng.random(Q.shape) < Q
-    return World(cfg, seed, a, b, P, Q, DA, DB)
+    a_draw, b_draw = rng.random(P.shape), rng.random(Q.shape)
+    return World(
+        cfg,
+        seed,
+        a,
+        b,
+        P=P,
+        Q=Q,
+        P_back=P_back,
+        Q_back=Q_back,
+        DA=a_draw < P,
+        DB=b_draw < Q,
+        DA_back=a_draw < P_back,
+        DB_back=b_draw < Q_back,
+    )

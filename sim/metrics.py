@@ -32,6 +32,7 @@ def summarize(world, res) -> dict[str, float]:
     dead_like_share      likes never read (where the pair never matched) / likes sent
     s_gini_likes_received  gini(browse likes each person on side s received)
     s_like_rate          likes / profiles viewed while browsing
+    s_accept_rate        likes returned / likes read
     s_exposure           mean over users of share of the other side seen
     s_u_decile_d         mean matches for the d-th tenth of side s by hidden appeal u
     """
@@ -60,6 +61,7 @@ def summarize(world, res) -> dict[str, float]:
             browse["shown"][(browse["side"] == 1 - i) & browse["liked"]], minlength=n
         )
         to_me = inbox["side"] == i
+        read = to_me & (inbox["day_reviewed"] >= 0)
         out |= {
             f"{s}_gini_matches": gini(matches[s]),
             f"{s}_zero_match_pct": 100 * float(np.mean(matches[s] == 0)),
@@ -68,6 +70,7 @@ def summarize(world, res) -> dict[str, float]:
             f"{s}_likes_sent_per_user": likes / n,
             f"{s}_views_per_user_day": views / (n * res.days),
             f"{s}_dead_like_share": float(dead[to_me].mean()) if to_me.any() else 0.0,
+            f"{s}_accept_rate": float(inbox["liked_back"][read].mean()) if read.any() else 0.0,
             f"{s}_exposure": float(res.exposure[s].mean()),
         }
         for d, v in enumerate(by_decile(matches[s], people.u)):

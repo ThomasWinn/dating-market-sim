@@ -122,6 +122,7 @@ class Market:
         self.world, self.cfg, self.ranker = world, world.cfg, ranker
         self.people = {"a": world.a, "b": world.b}
         self.decides = {"a": world.DA, "b": world.DB}
+        self.decides_back = {"a": world.DA_back, "b": world.DB_back}
         self.seen = {
             s: np.zeros((world.n(s), world.n(OTHER[s])), bool) for s in SIDES
         }  # [viewer, other side]
@@ -178,7 +179,7 @@ class Market:
             take[order] = rank_in_group < self.people[s].attention[rec]
 
             done = box.where(take)
-            liked_back = self.decides[s][done.recipient, done.sender]
+            liked_back = self.decides_back[s][done.recipient, done.sender]
             self.seen[s][done.recipient, done.sender] = True
             self.matched_from(s)[done.recipient[liked_back], done.sender[liked_back]] = True
             self.log.add_inbox(SIDE_ID[s], done, day_reviewed=day, liked_back=liked_back)

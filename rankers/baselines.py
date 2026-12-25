@@ -46,7 +46,7 @@ class ReciprocalOracle(Ranker):
 
     def reset(self, world, rng) -> None:
         super().reset(world, rng)
-        self.match_prob = {"a": world.P * world.Q.T, "b": world.Q * world.P.T}
+        self.match_prob = {"a": world.P * world.Q_back.T, "b": world.Q * world.P_back.T}
 
     def scores(self, side: str, state: MarketState) -> np.ndarray:
         return self.match_prob[side]

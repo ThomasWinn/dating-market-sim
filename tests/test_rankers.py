@@ -94,7 +94,7 @@ def test_oracles_rank_by_true_probabilities(world):
     one = ready(OneSidedOracle(), world).lists("b", state(world), eligible, 5)
     np.testing.assert_array_equal(one, np.argsort(-world.Q, axis=1)[:, :5])
     rec = ready(ReciprocalOracle(), world).lists("b", state(world), eligible, 5)
-    np.testing.assert_array_equal(rec, np.argsort(-(world.Q * world.P.T), axis=1)[:, :5])
+    np.testing.assert_array_equal(rec, np.argsort(-(world.Q * world.P_back.T), axis=1)[:, :5])
 
 
 def test_lists_respect_eligibility(world):

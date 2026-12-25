@@ -9,7 +9,7 @@ x is the viewer and y is the person shown:
     elo                 x's rating percentile, y's rating percentile
     recon               compat(x → y), compat(y → x)
     one_sided_oracle    P(x likes y), 0
-    reciprocal_oracle   P(x likes y), P(y likes x)
+    reciprocal_oracle   P(x likes y), P(y likes x back)
 
 RECON knows nobody's type until their first like. Its reason for that direction is None.
 
@@ -83,7 +83,7 @@ def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray,
         case "one_sided_oracle":
             return state.world.probs(side), zero
         case "reciprocal_oracle":
-            return state.world.probs(side), state.world.probs(other).T
+            return state.world.probs(side), state.world.back_probs(other).T
     raise ValueError(f"No reason defined for ranker {ranker.name!r}")
 
 
