@@ -30,26 +30,54 @@ How Phase 1 was built, step by step and with the reasoning, is in
 ## How the market works
 
 There are two sides, A and B. `P[a, b]` is the chance A likes B, and `Q[b, a]` is the chance B
-likes A. Each person's score for someone mixes general appeal `u` (hidden) with fit to their
-own type (based on displayed traits). The weight `w` sets the mix: high `w` means everyone
-wants the same people. Side A (men) likes often and leans on looks; side B (women) is picky.
+likes A. Side A is 600 men who like often, and side B is 400 women who are picky.
 
-The defaults are looks-driven (`w` = 0.75 for side A, 0.6 for side B), because swiping mostly
-is: physical attractiveness is the strongest predictor of a "yes" in speed-dating data
-(Fisman et al. 2006), more so for men, and looks matter most in online dating (Hitsch,
-Hortaçsu & Ariely 2010). Fitness is a strong looks signal (corr 0.6 with appeal).
+What makes someone like someone:
+
+- **General appeal** (hidden): how much everyone tends to like them.
+- **Type, on the profile:** how close they are to your ideal on 12 traits, such as age, exercise, arts
+  and nightlife.
+- **Type, off the profile** (hidden): whether they have the vibe you go for. No profile shows it, so
+  an algorithm can only find it through who likes whom.
+- **Chemistry:** one-off clicks nothing predicts.
 
 Every day:
 
 1. **Inbox review.** Each person reads incoming likes up to an attention budget (5 to 15) and
-   likes back according to their true preference. A like-back is a match, and liking back is
-   free.
+   likes back according to their true preference, with a lower bar for someone who already likes
+   them. A like-back is a match, and liking back is free.
 2. **Browse.** A ranker picks each person's list of 10 profiles. They swipe through all of it,
    unless they use up their 8 daily likes first.
 3. **Night.** Likes nobody got to vanish, and today's likes arrive in tomorrow's inboxes.
 
 This is the plan's "classroom mode": simple, controlled rules. A more realistic Hinge mode
 (scrolling, newest-first inboxes, likes that never expire) is in the plan's backlog.
+
+## How real is it?
+
+The people and their choices are fitted to real data, and the same measurements are run on both:
+
+| | Real | Simulator |
+|---|---|---|
+| Averages, spreads and overlaps of the traits | [Columbia speed dating](https://sites.stat.columbia.edu/gelman/arm/examples/speed.dating/) | drawn from them |
+| Pair-specific choice explained by visible traits | about 1% (speed dating) | 1.1% |
+| Pair-specific choice that can be learned from likes | 7.4% (Libimseti) | 6.3% |
+| Agreement on who is liked | 0.19 (speed dating) to 0.42 (Libimseti) | 0.28 |
+| Mutual liking beyond popularity | 0.10 (speed dating), about 0.07 at our lower like rates | 0.07 |
+| Likes accepted, men / women | 40.6% / 9.2% (Celdir et al.) | 41.0% / 9.2% |
+
+"Pair-specific" means after removing how picky each person is and how popular the other one is.
+`experiments/02_calibration.py` reprints the simulator's side of this table, and recomputes the
+Libimseti column and most of the speed dating one if you have the raw data. Neither dataset is in this
+repo, only averages, spreads and correlations.
+
+Data: Fisman, Iyengar, Kamenica & Simonson (2006), *Gender Differences in Mate Selection*. Brozovsky &
+Petricek (2007), *Recommender System for Online Dating Service* (Libimseti).
+
+Know the limits of these sources: the speed daters were Columbia students, Libimseti is a Czech photo
+rating site from 2006, and the accept rates come from a Korean app where messages cost money. The
+60/40 split is a third-party estimate for Hinge. How often people like (40% of men's views, 10% of
+women's), how many likes they read, and how serious they are about dating are still guesses.
 
 ## Rankers
 
@@ -59,7 +87,7 @@ This is the plan's "classroom mode": simple, controlled rules. A more realistic 
 | Popularity | the most-liked people first |
 | Elo | people at a similar rating percentile on their own side |
 | One-sided oracle | who you'd like most (true `P`) |
-| Reciprocal oracle | who you'd most likely match with (true `P × Q`) |
+| Reciprocal oracle | who you'd most likely match with (you like them × they like you back) |
 | Gale-Shapley | one stable-matching partner a day (a top pick) |
 | RECON | people who fit the type you've liked so far, and whose type you fit |
 
@@ -69,7 +97,8 @@ run.
 ## Watch it run
 
 A browser page replays any two rankers side by side on the same people, so you can see where the
-likes go, who gets no matches, and why each person was shown.
+likes go, who gets no matches, and why each person was shown. Click someone to see how well each person
+they were shown fits their type, on the profile and off it.
 
 ```
 uv run python experiments/export_replay.py
@@ -84,36 +113,41 @@ Then open <http://localhost:8000>.
 ![One-sided vs reciprocal oracle](results/n2000/01_classroom_oracles.png)
 ![Who gets left behind](results/n2000/01_classroom_u_deciles.png)
 
-All numbers are for the default market at 2,000 per side, mean of 3 seeds.
+All numbers are for the default market at 2,000 per side on average (2,400 men, 1,600 women), mean of
+3 seeds, unless noted.
 
-1. **Asking "will they like me back?" is worth about 28% more matches and leaves far fewer
-   dead likes.** The reciprocal oracle makes 95,341 matches vs. 74,284 for
-   the one-sided oracle, and 23% of its likes die unread vs. 58%. Showing people who *you*
-   like most sends everyone to the same few inboxes.
-2. **Congestion beats compatibility.** Popularity ranking does worse than random (18,396 vs.
-   44,765 matches) because 93% of its likes die in overflowing inboxes. Even the reciprocal
-   oracle loses about 9% of the matches its pairs could have made, because popular people
-   can't read all their likes.
-3. **Better pairs per impression can still mean fewer matches.** Elo and Gale-Shapley both show
-   pairs with better match odds than random, but their neighbourhoods are symmetric (if A is
-   shown B, B is shown A), so they cover fewer distinct pairs. Elo lands below random, and
-   Gale-Shapley's top pick makes about a third as many matches as the reciprocal top-1. Across
-   every ranker, matches ≈ the sum of `P × Q` over the distinct pairs shown, minus what
-   congestion eats.
+| | Matches | Likes never read | Men with no match | Women with no match |
+|---|---|---|---|---|
+| Popularity | 24,240 | 93% | 41% | 6% |
+| Elo | 53,068 | 15% | 14% | 0.2% |
+| RECON | 60,674 | 29% | 16% | 0.1% |
+| Random | 62,754 | 12% | 14% | 0.1% |
+| One-sided oracle | 123,780 | 51% | 15% | 0.1% |
+| Reciprocal oracle | 148,397 | 25% | 12% | 0.0% |
 
-The ranker order is the same at 500, 1,000 and 2,000 per side.
+1. **Asking "will they like me back?" is worth 20% more matches.** It also halves the likes that
+   die unread. Showing people who *you* like most sends everyone to the same few inboxes.
+2. **Popularity ranking fails because of inbox limits, not taste.** With 5 to 15 likes read a day it
+   makes fewer matches than random (2,753 vs. 4,010 at 500 per side), because 85% of its likes go
+   unread. Let people read 20 to 40 a day and it wins, 4,444 to 3,982.
+3. **Matching profiles doesn't beat random.** RECON learns your type from the profiles you liked, but
+   profiles explain only about 1% of real choices, so its picks are only 4% likelier to match than
+   random ones. It also shows many pairs to both people, so 17% fewer distinct pairs meet, and it
+   ends 3% behind ends 3% behind random (7% at 500 per side). Put people's whole type on their profile instead, and
+   it pulls 3% ahead at 500 per side.
+4. **There is a lot left to learn.** The reciprocal oracle makes over twice as many matches as anything
+   here that a real app could run. That gap is what the learned models in the next phases are for.
+5. **Better pairs per impression can still mean fewer matches.** Elo's and Gale-Shapley's lists are
+   mutual (if A is shown B, B is shown A), so they cover fewer distinct pairs. Elo lands below
+   random, and Gale-Shapley's daily pick makes well under half as many matches as the reciprocal top-1.
 
-Compared with the plan's original defaults (`w` = 0.6 / 0.5, fitness corr 0.4), the more
-looks-driven market makes fewer matches (reciprocal oracle −14%) and
-roughly doubles the share of people with no match (3.0% → 6.8%).
+The order is the same at 500, 1,000 and 2,000 per side (RECON checked at 500 and 2,000).
 
 ### Limitations
 
 - Opposite-side matching only, and everyone is active every day.
 - Preferences are fixed for the whole run: nobody gets pickier as they get more likes.
-- Every number is a placeholder until it's calibrated against real data. The fitness and
-  ambition weights were scaled down 4× from the plan, so that `w` really controls how
-  universal attraction is (build log, step 2).
+- Not every number is calibrated: see "How real is it?".
 - Each person's answer about each other person is drawn once, so a second look never changes
   the decision. There's no mood noise.
 - Days run in synchronized rounds (everyone reviews, then everyone browses).
@@ -122,11 +156,12 @@ roughly doubles the share of people with no match (3.0% → 6.8%).
 
 ```bash
 uv sync
-uv run pytest                                            # 84 tests, ~2 s
-uv run python experiments/01_baselines_sweep.py          # 500/side, ~2 s
-uv run python experiments/01_baselines_sweep.py --n 2000 # final numbers, ~1 min on 14 cores
+uv run pytest                                            # 138 tests, ~7 s
+uv run python experiments/01_baselines_sweep.py          # 500/side, ~3 s
+uv run python experiments/01_baselines_sweep.py --n 2000 # final numbers, ~2 min on 14 cores
 uv run python experiments/01c_scale_check.py             # 500 / 1,000 / 2,000 per side
 uv run python experiments/01d_top_pick.py                # Gale-Shapley as a daily top pick
+uv run python experiments/02_calibration.py              # simulated likes vs. real ones, ~15 s
 uv run ruff check .
 ```
 
@@ -138,14 +173,16 @@ regenerates exactly.
 ```
 sim/
   config.py       every number, per side, plus the classroom preset
-  population.py   generate people: hidden appeal, traits, ideals, pickiness, attention
+  people.json     trait averages and correlations, written by experiments/fit_people.py
+  population.py   generate people: traits, ideals, hidden appeal and vibe, pickiness, attention
   preferences.py  true P and Q, calibrated like-rates, pre-drawn decisions
   market.py       the daily loop and the event log
+  calibration.py  measures how a set of likes behaves, real or simulated
   metrics.py      matches, Gini, dead likes, zero-match share, appeal deciles
   runner.py       parallel sweeps
   plots.py        shared chart style
-rankers/          random, popularity, oracles, Elo, Gale-Shapley
-experiments/      01 sweep, 01c scale check, 01d top pick
+rankers/          random, popularity, oracles, Elo, Gale-Shapley, RECON
+experiments/      01 sweep, 01c scale check, 01d top pick, 02 calibration, people fit, viewer export
 tests/            invariants and sanity checks from the plan
 results/          charts and CSVs
 notes/            the build log

@@ -2,37 +2,43 @@
 
 The chain for viewer A looking at target B (Q is the same with the sides swapped):
 
-    taste(A→B) = Σ_{k ∈ ideal-point}    imp_A,k · (1 − |ideal_A,k − trait_B,k|)   my type
-               + Σ_{k ∈ more-is-better} imp_A,k · trait_B,k                     fitter
+    visible(A→B) = Σ_k imp_A,k · (1 − |ideal_A,k − trait_B,k|)      my type, on the profile
+    hidden(A→B)  = wanted_vibe_A · vibe_B                           my type, off the profile
+    type(A→B)    = √v · z_row(visible) + √(1 − v) · z_row(hidden)
 
-    score(A→B) = w_A · z(u)_B  +  (1 − w_A) · z_row(taste)_A,B  +  chem(A, B)
+    score(A→B)   = w_A · z(u)_B  +  (1 − w_A) · type(A→B)  +  chem(A, B)
 
         z(u)      u standardized over all targets (mean 0, SD 1)
-        z_row     taste standardized within A's row, so every viewer's fit has SD 1
+        z_row     standardized within A's row, so every viewer's fit has SD 1
         chem      Normal(0, σ_c²), one draw per pair, shared: chem(B, A) = chem(A, B)
 
-    P[A, B]    = sigmoid((score(A→B) − θ_A) / T),      sigmoid(x) = 1 / (1 + e^−x)
-    θ_A        = the value with  mean over B of P[A, B] = like_rate_A   (bisection, per row)
-    D_A[A, B]  = 1 if U(0, 1) < P[A, B]                the decision itself, drawn once
+    P[A, B]      = sigmoid((score(A→B) − θ_A) / T),    sigmoid(x) = 1 / (1 + e^−x)
+    θ_A          = the value with  mean over B of P[A, B] = like_rate_A   (bisection, per row)
+    P_back[A, B] = sigmoid((score(A→B) − θ_A) / T + open)        once B has liked A
+    open ≥ 0     = one number per side that makes accept_rate of the likes received welcome
 
-Symbols -> config: T = temp, σ_c = chemistry_sd. w, imp, ideal, u, like_rate come from
-population.py.
+    D_A[A, B]    = 1 if U(0, 1) < P[A, B], and the same U decides D_A_back. Drawn once.
 
-How the knobs interact (measured at 500/side unless noted):
+Symbols -> config: T = temp, σ_c = chemistry_sd, v = visible_share. w, imp, ideal, vibe, u and
+like_rate come from population.py.
+
+How the knobs interact (w, v, T and σ_c were fitted together to the targets in
+experiments/02_calibration.py):
 - w: share of weight on universal appeal. Raising side A's average from 0.1 to 0.9 raises the
-  Gini of expected likes received (A→B) from 0.27 to 0.42, and likes start tracking u
-  (corr 0.48 -> 0.97). Both parts are z-scored first, so w = 0.6 really means 60% appeal.
-- imp on more-is-better traits: everyone ranks fitness and ambition the same way, so they act
-  like a second u inside "type". At the plan's weights they were 78% of taste variance and w
-  barely changed concentration; at the current weights they're about 18%.
+  Gini of expected likes received (A→B) from 0.12 to 0.41, and likes start tracking u
+  (corr 0.39 -> 0.97). Both parts are z-scored first, so w = 0.6 really means 60% appeal.
+- v: how much of someone's type a profile gives away. In real speed dates it's very little:
+  visible traits explain about 1% of who likes whom once popularity is removed. RECON lives off
+  this part. The hidden part is what learning from likes can find.
 - T: how sharp a decision is. As T → 0, P becomes a hard 0/1 cutoff at θ. A large T blurs
   decisions toward a coin flip near θ. T is also why a plain quantile θ overshoots: at
-  T = 0.3, side B's 10.3% target came out at 14.3% before calibration.
-- like_rate only moves the bar θ. It never changes who ranks above whom for a viewer.
-- σ_c: one-off clicks no trait predicts. Because it's shared, mutual interest is a little
-  more likely than independent draws would give.
+  T = 0.25, side B's 10.5% target comes out at 13.6% without calibration.
+- like_rate only moves the bar θ. It never changes who ranks above whom for a viewer, and
+  neither does being liked first.
+- σ_c: one-off clicks nothing predicts. Because it's shared, two people like each other a little
+  more often than their popularity and pickiness suggest.
 
-Everything is computed once per world, fully vectorized. Loops run over the 5 traits or over
+Everything is computed once per world, fully vectorized. Loops run over the traits or over
 bisection steps, never over pairs.
 """
 

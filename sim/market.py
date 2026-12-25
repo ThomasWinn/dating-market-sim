@@ -12,18 +12,19 @@ A final review-only round after the last day processes the last day's likes.
 The rules behind each step, for person i:
 
     Review    i reads their top attention_i pending likes, highest P (or Q) for the sender first
-              like back  <=>  D[i, sender] = 1, and a like-back is a match
+              like back  <=>  D_back[i, sender] = 1, and a like-back is a match
     Browse    profiles viewed = min(cap_stop, list length)
                 cap_stop = position of i's like_cap-th like, if they reach it
     Eligible  not seen before, and not waiting in i's inbox
 
-Why rankers differ: a pair matches exactly when D_A[a, b] = D_B[b, a] = 1, which happens with
-probability P[a, b] · Q[b, a]. So
+Why rankers differ: showing b to a leads to a match when a likes b and b likes a back, which
+happens with probability P[a, b] · Q_back[b, a]. So, if every like gets read,
 
-    E[matches] = Σ over distinct pairs shown of P[a, b] · Q[b, a],  if every like gets read
+    E[matches] ≈ Σ over distinct pairs shown of that chance
 
-Unread likes make it smaller. Showing the same pair to both sides adds nothing (decisions are
-drawn once), which is why Elo and Gale-Shapley lose to rankers that cover more distinct pairs.
+Unread likes make it smaller. Showing the same pair to both sides adds little (decisions are drawn
+once), which is why Elo, Gale-Shapley and RECON, whose lists tend to be mutual, lose to rankers
+that cover more distinct pairs of the same quality.
 """
 
 from dataclasses import dataclass

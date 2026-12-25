@@ -25,7 +25,7 @@ How the pieces interact:
 - vibe and wanted_vibe are independent of everything on the profile. A ranker can only find them
   through who likes whom: people with the same wanted_vibe like the same people.
 - (a, b), δ: E[like_rate] = a / (a + b) = 0.40 on side A, 0.10 on side B. The δ·u shift
-  averages out but ties pickiness to appeal: corr(u, like_rate) = −0.24 on A and −0.70 on B,
+  averages out but ties pickiness to appeal: corr(u, like_rate) = −0.23 on A and −0.68 on B,
   because B's Beta is so narrow (SD ≈ 0.047) that the shift dominates its spread.
 - s: the U(-1, 1) offset is drawn once per person, so sweeping w̄ shifts the same people.
 """

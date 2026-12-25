@@ -707,3 +707,34 @@ step 11. It now reads the values from the config.
 
 **Now:** 84 tests (the 8 Hinge tests are gone, and the new one is added). The experiments are
 `01_baselines_sweep.py`, `01c_scale_check.py`, and `01d_top_pick.py`.
+
+## Step 13: Realistic people
+
+**What:** the made-up people now come from real averages, and their choices are fitted to real data.
+Design: `docs/superpowers/specs/2026-12-26-realistic-people-design.md`. This replaces the five traits,
+the trait weights and the fitness-appeal link described in steps 1 to 3 and 11.
+
+**What the data said.** In speed dating, once you remove how picky each person is and how popular
+their date is, shared profile traits explain about 1% of who says yes. Our old traits explained 3-4%.
+In Libimseti, other people's ratings explain about 7% of the same remainder. So a "type" exists, but
+it mostly isn't on the profile. That is why each person now has a hidden vibe.
+
+**How it was fitted.** Four settings (`w`, `visible_share`, `temp`, `chemistry_sd`) were searched
+together against four targets. The learnable share is measured by the same matrix factorization, on the
+same number of people and the same share of pairs seen, for both the real and the simulated likes.
+
+**What changed in the results:**
+- RECON went from 12% ahead of random to 7% behind (500 per side). Only 3 points of lead come back if
+  taste is put entirely on the profile, so most of its old lead came from the other placeholders.
+- Reciprocal ranking beats one-sided by 20%, down from 28%.
+- The 60/40 split shows up as men left out: with RECON, 33% of men and 3% of women get no match.
+
+**Two things that surprised me:**
+- `np.where(side == 0, a[i], b[i])` evaluates both branches, so it indexed women with men's ids. It
+  only ever worked because both sides had the same size. Uneven test markets caught it.
+- Men accept fewer likes in a run than the setting says (39% at a setting of 40.6%), because the likes
+  women send exclude men who liked them first. The published rate is an observed one, so the setting
+  is raised until a run shows 41%.
+
+**Still guesses:** like rates, likes read per day, and how serious people are. The speed daters were
+Columbia students, so ages cluster around 26.
