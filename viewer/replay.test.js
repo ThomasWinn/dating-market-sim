@@ -1,0 +1,218 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import {
+  crowdLayout,
+  defaultPicks,
+  indexReplay,
+  matchCounts,
+  personHistory,
+  reasonText,
+  sampleLikes,
+  statsThrough,
+} from "./replay.js";
+
+// Two people per side, two days, then the review-only day 2.
+// Day 0: A0 likes B0. A1 likes B0. B1 is shown A0 and passes.
+// Day 1: B0 reads A0's like and likes back (a match). A1's like goes unread. A0 likes B1.
+// Day 2: B1 reads A0's like and declines.
+const PEOPLE = {
+  n: 2,
+  days: 2,
+  sides: { a: { appeal: [0.75, 0.25] }, b: { appeal: [0.75, 0.25] } },
+};
+const raw = () => ({
+  ranker: "popularity",
+  explore_slots: [9],
+  browse: {
+    day: [0, 0, 0, 1],
+    side: [0, 0, 1, 0],
+    viewer: [0, 1, 1, 0],
+    shown: [0, 0, 0, 1],
+    position: [0, 0, 0, 0],
+    liked: [1, 1, 0, 1],
+    r1: [3, 3, 1, 0],
+    r2: [0, 0, 0, 0],
+  },
+  inbox: {
+    side: [1, 1, 1],
+    recipient: [0, 0, 1],
+    sender: [0, 1, 0],
+    day_sent: [0, 0, 1],
+    day_reviewed: [1, -1, 2],
+    liked_back: [1, 0, 0],
+  },
+});
+const replay = () => indexReplay(raw(), PEOPLE);
+
+function assertStats(got, matches, zeroMatchPct, unreadPct) {
+  assert.equal(got.matches, matches);
+  assert.ok(Math.abs(got.zeroMatchPct - zeroMatchPct) < 0.01, `no match: ${got.zeroMatchPct}`);
+  assert.ok(Math.abs(got.unreadPct - unreadPct) < 0.01, `unread: ${got.unreadPct}`);
+}
+
+test("events land on the day they happen", () => {
+  const r = replay();
+  assert.deepEqual(r.likesByDay[0], [
+    { side: 0, from: 0, to: 0 },
+    { side: 0, from: 1, to: 0 },
+  ]);
+  assert.deepEqual(r.likesByDay[1], [{ side: 0, from: 0, to: 1 }]);
+  assert.deepEqual(r.matchesByDay, [[], [{ side: 0, from: 0, to: 0 }], []]);
+  assert.deepEqual(r.expiredByDay, [[], [{ side: 0, from: 1, to: 0 }], []]);
+});
+
+test("counters on each day", () => {
+  const r = replay();
+  assertStats(statsThrough(r, 0), 0, 100, 0);
+  assertStats(statsThrough(r, 1), 1, 50, 50);
+  assertStats(statsThrough(r, 2), 1, 50, 100 / 3);
+});
+
+test("going back a day leaves nothing behind", () => {
+  const r = replay();
+  statsThrough(r, 2);
+  assertStats(statsThrough(r, 1), 1, 50, 50);
+  assert.deepEqual(matchCounts(r, 2).map((c) => [...c]), [[1, 0], [1, 0]]);
+  assert.deepEqual(matchCounts(r, 0).map((c) => [...c]), [[0, 0], [0, 0]]);
+});
+
+test("an unread like doesn't count as unread if the pair matched anyway", () => {
+  // Both like each other on day 0. A reads first and matches; B's copy is never reviewed.
+  const r = indexReplay(
+    {
+      ranker: "random",
+      explore_slots: [],
+      browse: {
+        day: [0, 0], side: [0, 1], viewer: [0, 0], shown: [0, 0],
+        position: [0, 0], liked: [1, 1], r1: [0, 0], r2: [0, 0],
+      },
+      inbox: {
+        side: [0, 1], recipient: [0, 0], sender: [0, 0],
+        day_sent: [0, 0], day_reviewed: [1, -1], liked_back: [1, 0],
+      },
+    },
+    PEOPLE,
+  );
+  assertStats(statsThrough(r, 1), 1, 50, 0);
+  assert.deepEqual(r.expiredByDay[1], []);
+  for (const side of [0, 1]) {
+    const seen = personHistory(r, side, 0, 1).days[0].shown[0];
+    assert.equal(seen.outcome, "matched");
+  }
+});
+
+test("a person's history, by day", () => {
+  const h = personHistory(replay(), 0, 0, 2);
+  assert.deepEqual(h.days.map((d) => d.day), [0, 1]);
+  assert.deepEqual(h.days[0].shown, [
+    {
+      id: 0,
+      position: 0,
+      outcome: "matched",
+      reason: "3 people had liked them by that morning",
+    },
+  ]);
+  assert.equal(h.matches, 1);
+
+  const early = personHistory(replay(), 0, 0, 0).days;
+  assert.equal(early.length, 1);
+  assert.equal(early[0].shown[0].outcome, "waiting");
+});
+
+test("every outcome of being shown someone", () => {
+  const outcome = (side, id, throughDay, onDay) =>
+    personHistory(replay(), side, id, throughDay).days.find((d) => d.day === onDay).shown[0].outcome;
+  assert.equal(outcome(1, 1, 2, 0), "passed");
+  assert.equal(outcome(0, 1, 0, 0), "waiting");
+  assert.equal(outcome(0, 1, 1, 0), "unread");
+  assert.equal(outcome(0, 0, 1, 1), "waiting");
+  assert.equal(outcome(0, 0, 2, 1), "declined");
+  assert.equal(outcome(0, 0, 2, 0), "matched");
+});
+
+test("likes received and read", () => {
+  const h = personHistory(replay(), 1, 1, 2);
+  assert.deepEqual([h.matches, h.likesReceived, h.likesRead], [0, 1, 1]);
+  const b0 = personHistory(replay(), 1, 0, 2);
+  assert.deepEqual([b0.matches, b0.likesReceived, b0.likesRead], [1, 2, 1]);
+  assert.equal(personHistory(replay(), 1, 0, 0).likesRead, 0);
+});
+
+test("someone nothing happened to gets zeros", () => {
+  const empty = raw();
+  for (const table of [empty.browse, empty.inbox]) for (const k in table) table[k] = [];
+  const h = personHistory(indexReplay(empty, PEOPLE), 0, 1, 2);
+  assert.deepEqual(h, { days: [], likesReceived: 0, likesRead: 0, matches: 0 });
+});
+
+test("reasons in plain words", () => {
+  const cases = [
+    ["popularity", 42, 0, "42 people had liked them by that morning"],
+    ["popularity", 1, 0, "1 person had liked them by that morning"],
+    ["popularity", 0, 0, "0 people had liked them by that morning"],
+    ["elo", 0.81, 0.79, "Similar ratings: you're at 81%, they're at 79%"],
+    ["reciprocal_oracle", 0.5, 0.2, "50% chance you like them × 20% they like you = 10%"],
+    ["one_sided_oracle", 0.5, 0, "50% chance you like them"],
+    ["recon", 0.4, 0.1, "They fit your type 40%, you fit theirs 10%"],
+    ["random", 0, 0, "Random draw"],
+  ];
+  for (const [ranker, r1, r2, want] of cases) assert.equal(reasonText(ranker, r1, r2, false), want);
+  assert.equal(reasonText("elo", 0.81, 0.1, true), "Random exploration slot");
+});
+
+test("only the exploration slot is labelled as one", () => {
+  const r = raw();
+  r.browse.position = [9, 0, 0, 0];
+  assert.equal(
+    personHistory(indexReplay(r, PEOPLE), 0, 0, 0).days[0].shown[0].reason,
+    "Random exploration slot",
+  );
+});
+
+test("the most appealing person stands in the middle of their crowd", () => {
+  const dist = (xyz, i, cx) => Math.hypot(xyz[3 * i] - cx, xyz[3 * i + 2]);
+  for (const [side, cx] of [[0, -16], [1, 16]]) {
+    const xyz = crowdLayout([0.1, 0.9, 0.5], side);
+    assert.ok(dist(xyz, 1, cx) < dist(xyz, 2, cx));
+    assert.ok(dist(xyz, 2, cx) < dist(xyz, 0, cx));
+  }
+});
+
+test("sampling is capped, even and repeatable", () => {
+  const likes = Array.from({ length: 1000 }, (_, i) => ({ side: 0, from: i, to: 0 }));
+  assert.equal(sampleLikes(likes.slice(0, 10), 250).length, 10);
+  const got = sampleLikes(likes, 250);
+  assert.equal(got.length, 250);
+  assert.equal(new Set(got.map((l) => l.from)).size, 250);
+  assert.ok(got.at(-1).from >= 990);
+  assert.deepEqual(sampleLikes(likes, 250), got);
+});
+
+test("default picks fall back to what's available", () => {
+  const names = ["random", "popularity", "elo", "reciprocal_oracle"];
+  const only = (...ok) => names.map((name) => ({ name, available: ok.includes(name) }));
+  assert.deepEqual(defaultPicks(only(...names)), ["reciprocal_oracle", "popularity"]);
+  assert.deepEqual(defaultPicks(only("random", "elo", "reciprocal_oracle")), ["reciprocal_oracle", "random"]);
+  assert.deepEqual(defaultPicks(only("popularity", "elo")), ["elo", "popularity"]);
+  assert.deepEqual(defaultPicks(only("elo")), ["elo", "elo"]);
+  assert.equal(defaultPicks(only()), null);
+});
+
+const DATA = new URL("./data/", import.meta.url);
+const load = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, DATA)));
+test(
+  "final counters equal the simulator's summary, for every exported algorithm",
+  { skip: !existsSync(new URL("people.json", DATA)) && "run experiments/export_replay.py first" },
+  () => {
+    const people = load("people");
+    const names = people.rankers.filter((r) => r.available).map((r) => r.name);
+    assert.ok(names.length > 0);
+    for (const name of names) {
+      const { summary, ...rest } = load(name);
+      const got = statsThrough(indexReplay(rest, people), people.days);
+      assertStats(got, summary.matches, summary.zero_match_pct, 100 * summary.dead_like_share);
+    }
+  },
+);

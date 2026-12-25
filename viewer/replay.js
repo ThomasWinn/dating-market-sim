@@ -1,0 +1,172 @@
+// Everything the page shows, worked out from an exported run. Every function here depends only
+// on (replay, day), so moving the timeline in any direction gives the same answer.
+//
+// Sides are 0 (men, side A) and 1 (women, side B). Timeline days run 0..days: on each day people
+// first review yesterday's likes, then browse. The last day is review only.
+
+const GOLDEN_ANGLE = 2.39996;
+const pairKey = (n, side, id, otherId) => (side === 0 ? id * n + otherId : otherId * n + id);
+
+// Adds per-day events to an exported <ranker>.json. A like or match is {side, from, to}, where
+// `side` and `from` are the person who sent the like.
+export function indexReplay(raw, people) {
+  const { n, days } = people;
+  const { browse, inbox } = raw;
+  const perDay = () => Array.from({ length: days + 1 }, () => []);
+  const likesByDay = perDay();
+  const matchesByDay = perDay();
+  const expiredByDay = perDay();
+  const matchDay = new Map(); // pair -> day they matched
+  const likeRow = [new Map(), new Map()]; // [sender's side]: pair -> row in inbox
+
+  browse.day.forEach((day, i) => {
+    if (browse.liked[i]) {
+      likesByDay[day].push({ side: browse.side[i], from: browse.viewer[i], to: browse.shown[i] });
+    }
+  });
+
+  const like = (i) => ({ side: 1 - inbox.side[i], from: inbox.sender[i], to: inbox.recipient[i] });
+  inbox.side.forEach((side, i) => {
+    const pair = pairKey(n, side, inbox.recipient[i], inbox.sender[i]);
+    likeRow[1 - side].set(pair, i);
+    if (inbox.liked_back[i]) {
+      matchDay.set(pair, inbox.day_reviewed[i]);
+      matchesByDay[inbox.day_reviewed[i]].push(like(i));
+    }
+  });
+
+  // A like not read the day after it was sent is gone, unless the two matched anyway.
+  inbox.side.forEach((side, i) => {
+    const day = inbox.day_sent[i] + 1;
+    const matched = matchDay.get(pairKey(n, side, inbox.recipient[i], inbox.sender[i]));
+    if (inbox.day_reviewed[i] < 0 && !(matched <= day)) expiredByDay[day].push(like(i));
+  });
+
+  return { ...raw, n, days, likesByDay, matchesByDay, expiredByDay, matchDay, likeRow };
+}
+
+export function matchCounts(replay, day) {
+  const counts = [new Uint16Array(replay.n), new Uint16Array(replay.n)];
+  for (const { side, from, to } of replay.matchesByDay.slice(0, day + 1).flat()) {
+    counts[side][from]++;
+    counts[1 - side][to]++;
+  }
+  return counts;
+}
+
+export function statsThrough(replay, day) {
+  const counts = matchCounts(replay, day);
+  const unmatched = counts.flatMap((c) => [...c]).filter((c) => c === 0).length;
+
+  // Unread share = likes that expired and whose pair still hasn't matched / likes due by today.
+  const due = replay.likesByDay.slice(0, day).flat().length;
+  const unread = replay.expiredByDay
+    .slice(0, day + 1)
+    .flat()
+    .filter((l) => !(replay.matchDay.get(pairKey(replay.n, l.side, l.from, l.to)) <= day)).length;
+
+  return {
+    matches: replay.matchesByDay.slice(0, day + 1).flat().length,
+    zeroMatchPct: (100 * unmatched) / (2 * replay.n),
+    unreadPct: due ? (100 * unread) / due : 0,
+  };
+}
+
+// Who this person was shown each day, in order, and what came of it. Outcomes: "passed",
+// "waiting" (liked, not due to be read yet), "unread", "declined", "matched".
+export function personHistory(replay, side, id, day) {
+  const { n, browse, inbox } = replay;
+
+  const outcome = (i) => {
+    if (!browse.liked[i]) return "passed";
+    const pair = pairKey(n, side, id, browse.shown[i]);
+    if (replay.matchDay.get(pair) <= day) return "matched";
+    if (browse.day[i] + 1 > day) return "waiting";
+    return inbox.day_reviewed[replay.likeRow[side].get(pair)] < 0 ? "unread" : "declined";
+  };
+
+  const byDay = new Map();
+  browse.day.forEach((d, i) => {
+    if (d > day || browse.side[i] !== side || browse.viewer[i] !== id) return;
+    if (!byDay.has(d)) byDay.set(d, []);
+    const position = browse.position[i];
+    byDay.get(d).push({
+      id: browse.shown[i],
+      position,
+      outcome: outcome(i),
+      reason: reasonText(
+        replay.ranker,
+        browse.r1[i],
+        browse.r2[i],
+        replay.explore_slots.includes(position),
+      ),
+    });
+  });
+
+  let likesReceived = 0;
+  let likesRead = 0;
+  inbox.side.forEach((s, i) => {
+    if (s !== side || inbox.recipient[i] !== id) return;
+    if (inbox.day_sent[i] <= day) likesReceived++;
+    if (inbox.day_reviewed[i] >= 0 && inbox.day_reviewed[i] <= day) likesRead++;
+  });
+
+  return {
+    days: [...byDay].map(([d, shown]) => ({ day: d, shown })),
+    likesReceived,
+    likesRead,
+    matches: matchCounts(replay, day)[side][id],
+  };
+}
+
+const pct = (x) => `${Math.round(100 * x)}%`;
+
+export function reasonText(ranker, r1, r2, isExploration) {
+  if (isExploration) return "Random exploration slot";
+  switch (ranker) {
+    case "random":
+      return "Random draw";
+    case "popularity":
+      return `${r1} ${r1 === 1 ? "person" : "people"} had liked them by that morning`;
+    case "elo":
+      return `Similar ratings: you're at ${pct(r1)}, they're at ${pct(r2)}`;
+    case "recon":
+      return `They fit your type ${pct(r1)}, you fit theirs ${pct(r2)}`;
+    case "one_sided_oracle":
+      return `${pct(r1)} chance you like them`;
+    case "reciprocal_oracle":
+      return `${pct(r1)} chance you like them × ${pct(r2)} they like you = ${pct(r1 * r2)}`;
+  }
+  throw new Error(`No reason text for ${ranker}`);
+}
+
+// At most `max` likes, evenly spaced through the day's list.
+export function sampleLikes(likes, max) {
+  if (likes.length <= max) return likes;
+  return Array.from({ length: max }, (_, i) => likes[Math.floor((i * likes.length) / max)]);
+}
+
+// x, y, z per person: a sunflower spiral with the most appealing person in the middle.
+export function crowdLayout(appeal, side) {
+  const order = appeal.map((_, i) => i).sort((i, j) => appeal[j] - appeal[i]);
+  const xyz = new Float32Array(3 * appeal.length);
+  order.forEach((person, k) => {
+    const radius = 0.55 * Math.sqrt(k);
+    xyz[3 * person] = (side === 0 ? -16 : 16) + radius * Math.cos(k * GOLDEN_ANGLE);
+    xyz[3 * person + 2] = radius * Math.sin(k * GOLDEN_ANGLE);
+  });
+  return xyz;
+}
+
+export function defaultPicks(rankers) {
+  const available = rankers.filter((r) => r.available).map((r) => r.name);
+  if (!available.length) return null;
+  const wanted = ["reciprocal_oracle", "popularity"];
+  const picks = wanted.map((name) => (available.includes(name) ? name : null));
+  return picks.map((p, i) => {
+    if (p) return p;
+    const next = available.find((name) => !picks.includes(name)) ?? available[0];
+    picks[i] = next;
+    return next;
+  });
+}
