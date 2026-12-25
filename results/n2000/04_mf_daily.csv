@@ -1,0 +1,1081 @@
+ranker,seed,day,matches
+random,0,1,0
+random,0,2,1559
+random,0,3,1468
+random,0,4,1508
+random,0,5,1511
+random,0,6,1446
+random,0,7,1480
+random,0,8,1484
+random,0,9,1491
+random,0,10,1508
+random,0,11,1467
+random,0,12,1533
+random,0,13,1470
+random,0,14,1511
+random,0,15,1437
+random,0,16,1444
+random,0,17,1517
+random,0,18,1435
+random,0,19,1468
+random,0,20,1422
+random,0,21,1451
+random,0,22,1428
+random,0,23,1444
+random,0,24,1394
+random,0,25,1459
+random,0,26,1465
+random,0,27,1439
+random,0,28,1439
+random,0,29,1388
+random,0,30,1379
+random,0,31,1427
+random,0,32,1360
+random,0,33,1375
+random,0,34,1455
+random,0,35,1385
+random,0,36,1345
+random,0,37,1371
+random,0,38,1368
+random,0,39,1384
+random,0,40,1391
+random,0,41,1398
+random,0,42,1413
+random,0,43,1354
+random,0,44,1373
+random,0,45,1306
+recon,0,1,0
+recon,0,2,1559
+recon,0,3,1241
+recon,0,4,1137
+recon,0,5,1087
+recon,0,6,1198
+recon,0,7,1274
+recon,0,8,1289
+recon,0,9,1324
+recon,0,10,1385
+recon,0,11,1436
+recon,0,12,1386
+recon,0,13,1337
+recon,0,14,1360
+recon,0,15,1418
+recon,0,16,1408
+recon,0,17,1430
+recon,0,18,1405
+recon,0,19,1391
+recon,0,20,1352
+recon,0,21,1470
+recon,0,22,1347
+recon,0,23,1392
+recon,0,24,1410
+recon,0,25,1361
+recon,0,26,1438
+recon,0,27,1416
+recon,0,28,1356
+recon,0,29,1336
+recon,0,30,1336
+recon,0,31,1357
+recon,0,32,1334
+recon,0,33,1389
+recon,0,34,1273
+recon,0,35,1288
+recon,0,36,1306
+recon,0,37,1352
+recon,0,38,1301
+recon,0,39,1281
+recon,0,40,1304
+recon,0,41,1341
+recon,0,42,1210
+recon,0,43,1304
+recon,0,44,1312
+recon,0,45,1274
+"mf, popularity only",0,1,0
+"mf, popularity only",0,2,1559
+"mf, popularity only",0,3,461
+"mf, popularity only",0,4,699
+"mf, popularity only",0,5,910
+"mf, popularity only",0,6,1141
+"mf, popularity only",0,7,1287
+"mf, popularity only",0,8,1389
+"mf, popularity only",0,9,1486
+"mf, popularity only",0,10,1720
+"mf, popularity only",0,11,1746
+"mf, popularity only",0,12,1723
+"mf, popularity only",0,13,1795
+"mf, popularity only",0,14,1719
+"mf, popularity only",0,15,1807
+"mf, popularity only",0,16,1837
+"mf, popularity only",0,17,1791
+"mf, popularity only",0,18,1692
+"mf, popularity only",0,19,1819
+"mf, popularity only",0,20,1713
+"mf, popularity only",0,21,1839
+"mf, popularity only",0,22,1758
+"mf, popularity only",0,23,1813
+"mf, popularity only",0,24,1508
+"mf, popularity only",0,25,1677
+"mf, popularity only",0,26,1851
+"mf, popularity only",0,27,1723
+"mf, popularity only",0,28,1585
+"mf, popularity only",0,29,1605
+"mf, popularity only",0,30,1718
+"mf, popularity only",0,31,1488
+"mf, popularity only",0,32,1601
+"mf, popularity only",0,33,1641
+"mf, popularity only",0,34,1622
+"mf, popularity only",0,35,1704
+"mf, popularity only",0,36,1625
+"mf, popularity only",0,37,1479
+"mf, popularity only",0,38,1522
+"mf, popularity only",0,39,1579
+"mf, popularity only",0,40,1469
+"mf, popularity only",0,41,1458
+"mf, popularity only",0,42,1662
+"mf, popularity only",0,43,1467
+"mf, popularity only",0,44,1482
+"mf, popularity only",0,45,1427
+"mf, shuffled taste",0,1,0
+"mf, shuffled taste",0,2,1546
+"mf, shuffled taste",0,3,1849
+"mf, shuffled taste",0,4,2068
+"mf, shuffled taste",0,5,2116
+"mf, shuffled taste",0,6,2234
+"mf, shuffled taste",0,7,2479
+"mf, shuffled taste",0,8,2678
+"mf, shuffled taste",0,9,2865
+"mf, shuffled taste",0,10,2878
+"mf, shuffled taste",0,11,2911
+"mf, shuffled taste",0,12,3034
+"mf, shuffled taste",0,13,2918
+"mf, shuffled taste",0,14,2994
+"mf, shuffled taste",0,15,2889
+"mf, shuffled taste",0,16,2899
+"mf, shuffled taste",0,17,2801
+"mf, shuffled taste",0,18,2840
+"mf, shuffled taste",0,19,2710
+"mf, shuffled taste",0,20,2686
+"mf, shuffled taste",0,21,2665
+"mf, shuffled taste",0,22,2613
+"mf, shuffled taste",0,23,2504
+"mf, shuffled taste",0,24,2518
+"mf, shuffled taste",0,25,2455
+"mf, shuffled taste",0,26,2294
+"mf, shuffled taste",0,27,2282
+"mf, shuffled taste",0,28,2264
+"mf, shuffled taste",0,29,2258
+"mf, shuffled taste",0,30,2147
+"mf, shuffled taste",0,31,2061
+"mf, shuffled taste",0,32,2041
+"mf, shuffled taste",0,33,2007
+"mf, shuffled taste",0,34,2001
+"mf, shuffled taste",0,35,1862
+"mf, shuffled taste",0,36,1885
+"mf, shuffled taste",0,37,1754
+"mf, shuffled taste",0,38,1783
+"mf, shuffled taste",0,39,1707
+"mf, shuffled taste",0,40,1683
+"mf, shuffled taste",0,41,1646
+"mf, shuffled taste",0,42,1530
+"mf, shuffled taste",0,43,1570
+"mf, shuffled taste",0,44,1500
+"mf, shuffled taste",0,45,1460
+"mf, one-sided",0,1,0
+"mf, one-sided",0,2,1551
+"mf, one-sided",0,3,1335
+"mf, one-sided",0,4,1457
+"mf, one-sided",0,5,1618
+"mf, one-sided",0,6,1634
+"mf, one-sided",0,7,1655
+"mf, one-sided",0,8,1727
+"mf, one-sided",0,9,1842
+"mf, one-sided",0,10,1829
+"mf, one-sided",0,11,1883
+"mf, one-sided",0,12,1997
+"mf, one-sided",0,13,1957
+"mf, one-sided",0,14,2084
+"mf, one-sided",0,15,2130
+"mf, one-sided",0,16,2281
+"mf, one-sided",0,17,2314
+"mf, one-sided",0,18,2335
+"mf, one-sided",0,19,2389
+"mf, one-sided",0,20,2380
+"mf, one-sided",0,21,2442
+"mf, one-sided",0,22,2447
+"mf, one-sided",0,23,2328
+"mf, one-sided",0,24,2392
+"mf, one-sided",0,25,2420
+"mf, one-sided",0,26,2421
+"mf, one-sided",0,27,2342
+"mf, one-sided",0,28,2235
+"mf, one-sided",0,29,2271
+"mf, one-sided",0,30,2265
+"mf, one-sided",0,31,2225
+"mf, one-sided",0,32,2176
+"mf, one-sided",0,33,2103
+"mf, one-sided",0,34,2070
+"mf, one-sided",0,35,2100
+"mf, one-sided",0,36,2045
+"mf, one-sided",0,37,1964
+"mf, one-sided",0,38,1927
+"mf, one-sided",0,39,1946
+"mf, one-sided",0,40,1908
+"mf, one-sided",0,41,1761
+"mf, one-sided",0,42,1791
+"mf, one-sided",0,43,1769
+"mf, one-sided",0,44,1700
+"mf, one-sided",0,45,1666
+mf,0,1,0
+mf,0,2,1551
+mf,0,3,1977
+mf,0,4,2294
+mf,0,5,2533
+mf,0,6,2715
+mf,0,7,2841
+mf,0,8,3066
+mf,0,9,3086
+mf,0,10,3305
+mf,0,11,3425
+mf,0,12,3713
+mf,0,13,3798
+mf,0,14,3981
+mf,0,15,4010
+mf,0,16,3979
+mf,0,17,3973
+mf,0,18,3896
+mf,0,19,3834
+mf,0,20,3724
+mf,0,21,3538
+mf,0,22,3310
+mf,0,23,3191
+mf,0,24,3144
+mf,0,25,2904
+mf,0,26,2840
+mf,0,27,2761
+mf,0,28,2494
+mf,0,29,2511
+mf,0,30,2374
+mf,0,31,2240
+mf,0,32,2263
+mf,0,33,2163
+mf,0,34,2052
+mf,0,35,2001
+mf,0,36,2023
+mf,0,37,1847
+mf,0,38,1871
+mf,0,39,1703
+mf,0,40,1709
+mf,0,41,1553
+mf,0,42,1595
+mf,0,43,1416
+mf,0,44,1386
+mf,0,45,1354
+one_sided_oracle,0,1,0
+one_sided_oracle,0,2,2265
+one_sided_oracle,0,3,2931
+one_sided_oracle,0,4,3244
+one_sided_oracle,0,5,3485
+one_sided_oracle,0,6,3733
+one_sided_oracle,0,7,3775
+one_sided_oracle,0,8,3877
+one_sided_oracle,0,9,3846
+one_sided_oracle,0,10,3897
+one_sided_oracle,0,11,3902
+one_sided_oracle,0,12,3800
+one_sided_oracle,0,13,3868
+one_sided_oracle,0,14,3862
+one_sided_oracle,0,15,3683
+one_sided_oracle,0,16,3658
+one_sided_oracle,0,17,3653
+one_sided_oracle,0,18,3590
+one_sided_oracle,0,19,3388
+one_sided_oracle,0,20,3336
+one_sided_oracle,0,21,3198
+one_sided_oracle,0,22,3029
+one_sided_oracle,0,23,3073
+one_sided_oracle,0,24,2991
+one_sided_oracle,0,25,2885
+one_sided_oracle,0,26,2712
+one_sided_oracle,0,27,2640
+one_sided_oracle,0,28,2626
+one_sided_oracle,0,29,2477
+one_sided_oracle,0,30,2390
+one_sided_oracle,0,31,2303
+one_sided_oracle,0,32,2183
+one_sided_oracle,0,33,2160
+one_sided_oracle,0,34,2020
+one_sided_oracle,0,35,1987
+one_sided_oracle,0,36,1901
+one_sided_oracle,0,37,1863
+one_sided_oracle,0,38,1807
+one_sided_oracle,0,39,1730
+one_sided_oracle,0,40,1703
+one_sided_oracle,0,41,1618
+one_sided_oracle,0,42,1547
+one_sided_oracle,0,43,1535
+one_sided_oracle,0,44,1492
+one_sided_oracle,0,45,1425
+reciprocal_oracle,0,1,0
+reciprocal_oracle,0,2,7802
+reciprocal_oracle,0,3,7371
+reciprocal_oracle,0,4,7578
+reciprocal_oracle,0,5,7377
+reciprocal_oracle,0,6,7274
+reciprocal_oracle,0,7,6879
+reciprocal_oracle,0,8,6595
+reciprocal_oracle,0,9,6408
+reciprocal_oracle,0,10,6060
+reciprocal_oracle,0,11,5732
+reciprocal_oracle,0,12,5424
+reciprocal_oracle,0,13,5177
+reciprocal_oracle,0,14,4952
+reciprocal_oracle,0,15,4574
+reciprocal_oracle,0,16,4244
+reciprocal_oracle,0,17,4000
+reciprocal_oracle,0,18,3665
+reciprocal_oracle,0,19,3430
+reciprocal_oracle,0,20,3188
+reciprocal_oracle,0,21,3028
+reciprocal_oracle,0,22,2789
+reciprocal_oracle,0,23,2651
+reciprocal_oracle,0,24,2565
+reciprocal_oracle,0,25,2278
+reciprocal_oracle,0,26,2210
+reciprocal_oracle,0,27,2068
+reciprocal_oracle,0,28,1897
+reciprocal_oracle,0,29,1808
+reciprocal_oracle,0,30,1712
+reciprocal_oracle,0,31,1600
+reciprocal_oracle,0,32,1547
+reciprocal_oracle,0,33,1393
+reciprocal_oracle,0,34,1360
+reciprocal_oracle,0,35,1233
+reciprocal_oracle,0,36,1226
+reciprocal_oracle,0,37,1124
+reciprocal_oracle,0,38,1040
+reciprocal_oracle,0,39,1058
+reciprocal_oracle,0,40,955
+reciprocal_oracle,0,41,897
+reciprocal_oracle,0,42,848
+reciprocal_oracle,0,43,830
+reciprocal_oracle,0,44,779
+reciprocal_oracle,0,45,695
+random,1,1,0
+random,1,2,1586
+random,1,3,1531
+random,1,4,1473
+random,1,5,1552
+random,1,6,1516
+random,1,7,1603
+random,1,8,1504
+random,1,9,1412
+random,1,10,1521
+random,1,11,1478
+random,1,12,1454
+random,1,13,1493
+random,1,14,1491
+random,1,15,1369
+random,1,16,1469
+random,1,17,1443
+random,1,18,1497
+random,1,19,1480
+random,1,20,1476
+random,1,21,1421
+random,1,22,1433
+random,1,23,1478
+random,1,24,1445
+random,1,25,1392
+random,1,26,1449
+random,1,27,1426
+random,1,28,1389
+random,1,29,1419
+random,1,30,1385
+random,1,31,1366
+random,1,32,1457
+random,1,33,1492
+random,1,34,1424
+random,1,35,1340
+random,1,36,1320
+random,1,37,1408
+random,1,38,1381
+random,1,39,1319
+random,1,40,1401
+random,1,41,1411
+random,1,42,1306
+random,1,43,1381
+random,1,44,1283
+random,1,45,1308
+recon,1,1,0
+recon,1,2,1586
+recon,1,3,1337
+recon,1,4,1189
+recon,1,5,1192
+recon,1,6,1267
+recon,1,7,1300
+recon,1,8,1360
+recon,1,9,1430
+recon,1,10,1447
+recon,1,11,1444
+recon,1,12,1460
+recon,1,13,1434
+recon,1,14,1421
+recon,1,15,1489
+recon,1,16,1414
+recon,1,17,1448
+recon,1,18,1524
+recon,1,19,1522
+recon,1,20,1506
+recon,1,21,1462
+recon,1,22,1533
+recon,1,23,1400
+recon,1,24,1499
+recon,1,25,1396
+recon,1,26,1450
+recon,1,27,1512
+recon,1,28,1451
+recon,1,29,1413
+recon,1,30,1432
+recon,1,31,1431
+recon,1,32,1495
+recon,1,33,1427
+recon,1,34,1417
+recon,1,35,1503
+recon,1,36,1442
+recon,1,37,1368
+recon,1,38,1451
+recon,1,39,1464
+recon,1,40,1471
+recon,1,41,1351
+recon,1,42,1357
+recon,1,43,1389
+recon,1,44,1428
+recon,1,45,1439
+"mf, popularity only",1,1,0
+"mf, popularity only",1,2,1586
+"mf, popularity only",1,3,515
+"mf, popularity only",1,4,701
+"mf, popularity only",1,5,899
+"mf, popularity only",1,6,1113
+"mf, popularity only",1,7,1301
+"mf, popularity only",1,8,1475
+"mf, popularity only",1,9,1464
+"mf, popularity only",1,10,1521
+"mf, popularity only",1,11,1653
+"mf, popularity only",1,12,1764
+"mf, popularity only",1,13,1822
+"mf, popularity only",1,14,1665
+"mf, popularity only",1,15,1796
+"mf, popularity only",1,16,1858
+"mf, popularity only",1,17,1858
+"mf, popularity only",1,18,1737
+"mf, popularity only",1,19,1850
+"mf, popularity only",1,20,1753
+"mf, popularity only",1,21,1881
+"mf, popularity only",1,22,1721
+"mf, popularity only",1,23,1640
+"mf, popularity only",1,24,1662
+"mf, popularity only",1,25,1802
+"mf, popularity only",1,26,1783
+"mf, popularity only",1,27,1656
+"mf, popularity only",1,28,1706
+"mf, popularity only",1,29,1608
+"mf, popularity only",1,30,1690
+"mf, popularity only",1,31,1769
+"mf, popularity only",1,32,1679
+"mf, popularity only",1,33,1484
+"mf, popularity only",1,34,1685
+"mf, popularity only",1,35,1604
+"mf, popularity only",1,36,1395
+"mf, popularity only",1,37,1491
+"mf, popularity only",1,38,1647
+"mf, popularity only",1,39,1561
+"mf, popularity only",1,40,1421
+"mf, popularity only",1,41,1427
+"mf, popularity only",1,42,1442
+"mf, popularity only",1,43,1389
+"mf, popularity only",1,44,1319
+"mf, popularity only",1,45,1399
+"mf, shuffled taste",1,1,0
+"mf, shuffled taste",1,2,1531
+"mf, shuffled taste",1,3,1819
+"mf, shuffled taste",1,4,2150
+"mf, shuffled taste",1,5,2252
+"mf, shuffled taste",1,6,2383
+"mf, shuffled taste",1,7,2553
+"mf, shuffled taste",1,8,2656
+"mf, shuffled taste",1,9,2801
+"mf, shuffled taste",1,10,2778
+"mf, shuffled taste",1,11,2954
+"mf, shuffled taste",1,12,3025
+"mf, shuffled taste",1,13,3070
+"mf, shuffled taste",1,14,3070
+"mf, shuffled taste",1,15,3109
+"mf, shuffled taste",1,16,3003
+"mf, shuffled taste",1,17,2889
+"mf, shuffled taste",1,18,2797
+"mf, shuffled taste",1,19,2765
+"mf, shuffled taste",1,20,2710
+"mf, shuffled taste",1,21,2668
+"mf, shuffled taste",1,22,2609
+"mf, shuffled taste",1,23,2592
+"mf, shuffled taste",1,24,2507
+"mf, shuffled taste",1,25,2490
+"mf, shuffled taste",1,26,2384
+"mf, shuffled taste",1,27,2376
+"mf, shuffled taste",1,28,2255
+"mf, shuffled taste",1,29,2278
+"mf, shuffled taste",1,30,2243
+"mf, shuffled taste",1,31,2158
+"mf, shuffled taste",1,32,2055
+"mf, shuffled taste",1,33,2017
+"mf, shuffled taste",1,34,1993
+"mf, shuffled taste",1,35,1948
+"mf, shuffled taste",1,36,1867
+"mf, shuffled taste",1,37,1867
+"mf, shuffled taste",1,38,1718
+"mf, shuffled taste",1,39,1851
+"mf, shuffled taste",1,40,1704
+"mf, shuffled taste",1,41,1615
+"mf, shuffled taste",1,42,1572
+"mf, shuffled taste",1,43,1590
+"mf, shuffled taste",1,44,1584
+"mf, shuffled taste",1,45,1516
+"mf, one-sided",1,1,0
+"mf, one-sided",1,2,1549
+"mf, one-sided",1,3,1288
+"mf, one-sided",1,4,1347
+"mf, one-sided",1,5,1434
+"mf, one-sided",1,6,1697
+"mf, one-sided",1,7,1586
+"mf, one-sided",1,8,1666
+"mf, one-sided",1,9,1839
+"mf, one-sided",1,10,1796
+"mf, one-sided",1,11,1899
+"mf, one-sided",1,12,2026
+"mf, one-sided",1,13,2110
+"mf, one-sided",1,14,2074
+"mf, one-sided",1,15,2122
+"mf, one-sided",1,16,2289
+"mf, one-sided",1,17,2236
+"mf, one-sided",1,18,2408
+"mf, one-sided",1,19,2476
+"mf, one-sided",1,20,2495
+"mf, one-sided",1,21,2453
+"mf, one-sided",1,22,2374
+"mf, one-sided",1,23,2444
+"mf, one-sided",1,24,2441
+"mf, one-sided",1,25,2415
+"mf, one-sided",1,26,2322
+"mf, one-sided",1,27,2302
+"mf, one-sided",1,28,2294
+"mf, one-sided",1,29,2355
+"mf, one-sided",1,30,2261
+"mf, one-sided",1,31,2200
+"mf, one-sided",1,32,2205
+"mf, one-sided",1,33,2190
+"mf, one-sided",1,34,2116
+"mf, one-sided",1,35,2164
+"mf, one-sided",1,36,2051
+"mf, one-sided",1,37,1983
+"mf, one-sided",1,38,2043
+"mf, one-sided",1,39,1906
+"mf, one-sided",1,40,1873
+"mf, one-sided",1,41,1867
+"mf, one-sided",1,42,1925
+"mf, one-sided",1,43,1859
+"mf, one-sided",1,44,1894
+"mf, one-sided",1,45,1789
+mf,1,1,0
+mf,1,2,1549
+mf,1,3,1906
+mf,1,4,2366
+mf,1,5,2662
+mf,1,6,2776
+mf,1,7,2875
+mf,1,8,3010
+mf,1,9,3114
+mf,1,10,3321
+mf,1,11,3441
+mf,1,12,3627
+mf,1,13,3987
+mf,1,14,4124
+mf,1,15,4065
+mf,1,16,4001
+mf,1,17,4030
+mf,1,18,3861
+mf,1,19,3805
+mf,1,20,3675
+mf,1,21,3620
+mf,1,22,3396
+mf,1,23,3234
+mf,1,24,3095
+mf,1,25,3031
+mf,1,26,2874
+mf,1,27,2777
+mf,1,28,2668
+mf,1,29,2498
+mf,1,30,2407
+mf,1,31,2297
+mf,1,32,2216
+mf,1,33,2202
+mf,1,34,2225
+mf,1,35,2064
+mf,1,36,1981
+mf,1,37,1885
+mf,1,38,1902
+mf,1,39,1754
+mf,1,40,1756
+mf,1,41,1682
+mf,1,42,1571
+mf,1,43,1610
+mf,1,44,1516
+mf,1,45,1503
+one_sided_oracle,1,1,0
+one_sided_oracle,1,2,2337
+one_sided_oracle,1,3,2988
+one_sided_oracle,1,4,3359
+one_sided_oracle,1,5,3577
+one_sided_oracle,1,6,3653
+one_sided_oracle,1,7,3802
+one_sided_oracle,1,8,3760
+one_sided_oracle,1,9,3960
+one_sided_oracle,1,10,3928
+one_sided_oracle,1,11,3893
+one_sided_oracle,1,12,3927
+one_sided_oracle,1,13,3890
+one_sided_oracle,1,14,3860
+one_sided_oracle,1,15,3813
+one_sided_oracle,1,16,3765
+one_sided_oracle,1,17,3596
+one_sided_oracle,1,18,3495
+one_sided_oracle,1,19,3502
+one_sided_oracle,1,20,3365
+one_sided_oracle,1,21,3264
+one_sided_oracle,1,22,3229
+one_sided_oracle,1,23,3195
+one_sided_oracle,1,24,2986
+one_sided_oracle,1,25,2982
+one_sided_oracle,1,26,2801
+one_sided_oracle,1,27,2728
+one_sided_oracle,1,28,2697
+one_sided_oracle,1,29,2540
+one_sided_oracle,1,30,2454
+one_sided_oracle,1,31,2433
+one_sided_oracle,1,32,2301
+one_sided_oracle,1,33,2269
+one_sided_oracle,1,34,2209
+one_sided_oracle,1,35,2020
+one_sided_oracle,1,36,1988
+one_sided_oracle,1,37,1972
+one_sided_oracle,1,38,1849
+one_sided_oracle,1,39,1889
+one_sided_oracle,1,40,1724
+one_sided_oracle,1,41,1724
+one_sided_oracle,1,42,1718
+one_sided_oracle,1,43,1627
+one_sided_oracle,1,44,1533
+one_sided_oracle,1,45,1470
+reciprocal_oracle,1,1,0
+reciprocal_oracle,1,2,7872
+reciprocal_oracle,1,3,7398
+reciprocal_oracle,1,4,7848
+reciprocal_oracle,1,5,7538
+reciprocal_oracle,1,6,7445
+reciprocal_oracle,1,7,7052
+reciprocal_oracle,1,8,6831
+reciprocal_oracle,1,9,6504
+reciprocal_oracle,1,10,6143
+reciprocal_oracle,1,11,5905
+reciprocal_oracle,1,12,5536
+reciprocal_oracle,1,13,5115
+reciprocal_oracle,1,14,5011
+reciprocal_oracle,1,15,4647
+reciprocal_oracle,1,16,4282
+reciprocal_oracle,1,17,4053
+reciprocal_oracle,1,18,3756
+reciprocal_oracle,1,19,3559
+reciprocal_oracle,1,20,3265
+reciprocal_oracle,1,21,3104
+reciprocal_oracle,1,22,3009
+reciprocal_oracle,1,23,2729
+reciprocal_oracle,1,24,2542
+reciprocal_oracle,1,25,2406
+reciprocal_oracle,1,26,2224
+reciprocal_oracle,1,27,2071
+reciprocal_oracle,1,28,2000
+reciprocal_oracle,1,29,1900
+reciprocal_oracle,1,30,1811
+reciprocal_oracle,1,31,1633
+reciprocal_oracle,1,32,1537
+reciprocal_oracle,1,33,1513
+reciprocal_oracle,1,34,1431
+reciprocal_oracle,1,35,1355
+reciprocal_oracle,1,36,1287
+reciprocal_oracle,1,37,1266
+reciprocal_oracle,1,38,1099
+reciprocal_oracle,1,39,1116
+reciprocal_oracle,1,40,1049
+reciprocal_oracle,1,41,988
+reciprocal_oracle,1,42,911
+reciprocal_oracle,1,43,904
+reciprocal_oracle,1,44,851
+reciprocal_oracle,1,45,820
+random,2,1,0
+random,2,2,1461
+random,2,3,1497
+random,2,4,1475
+random,2,5,1476
+random,2,6,1518
+random,2,7,1447
+random,2,8,1454
+random,2,9,1474
+random,2,10,1496
+random,2,11,1482
+random,2,12,1456
+random,2,13,1415
+random,2,14,1385
+random,2,15,1425
+random,2,16,1365
+random,2,17,1352
+random,2,18,1464
+random,2,19,1465
+random,2,20,1370
+random,2,21,1443
+random,2,22,1410
+random,2,23,1491
+random,2,24,1406
+random,2,25,1476
+random,2,26,1428
+random,2,27,1388
+random,2,28,1362
+random,2,29,1383
+random,2,30,1394
+random,2,31,1436
+random,2,32,1397
+random,2,33,1364
+random,2,34,1394
+random,2,35,1328
+random,2,36,1352
+random,2,37,1359
+random,2,38,1260
+random,2,39,1386
+random,2,40,1310
+random,2,41,1337
+random,2,42,1345
+random,2,43,1410
+random,2,44,1341
+random,2,45,1253
+recon,2,1,0
+recon,2,2,1461
+recon,2,3,1343
+recon,2,4,1127
+recon,2,5,1128
+recon,2,6,1223
+recon,2,7,1259
+recon,2,8,1338
+recon,2,9,1458
+recon,2,10,1339
+recon,2,11,1377
+recon,2,12,1320
+recon,2,13,1410
+recon,2,14,1344
+recon,2,15,1478
+recon,2,16,1418
+recon,2,17,1434
+recon,2,18,1457
+recon,2,19,1489
+recon,2,20,1391
+recon,2,21,1466
+recon,2,22,1502
+recon,2,23,1475
+recon,2,24,1418
+recon,2,25,1386
+recon,2,26,1392
+recon,2,27,1431
+recon,2,28,1443
+recon,2,29,1390
+recon,2,30,1341
+recon,2,31,1416
+recon,2,32,1354
+recon,2,33,1351
+recon,2,34,1350
+recon,2,35,1397
+recon,2,36,1365
+recon,2,37,1302
+recon,2,38,1399
+recon,2,39,1307
+recon,2,40,1311
+recon,2,41,1339
+recon,2,42,1347
+recon,2,43,1364
+recon,2,44,1395
+recon,2,45,1331
+"mf, popularity only",2,1,0
+"mf, popularity only",2,2,1461
+"mf, popularity only",2,3,493
+"mf, popularity only",2,4,709
+"mf, popularity only",2,5,984
+"mf, popularity only",2,6,1089
+"mf, popularity only",2,7,1291
+"mf, popularity only",2,8,1429
+"mf, popularity only",2,9,1433
+"mf, popularity only",2,10,1703
+"mf, popularity only",2,11,1682
+"mf, popularity only",2,12,1737
+"mf, popularity only",2,13,1715
+"mf, popularity only",2,14,1769
+"mf, popularity only",2,15,1710
+"mf, popularity only",2,16,1853
+"mf, popularity only",2,17,1751
+"mf, popularity only",2,18,1720
+"mf, popularity only",2,19,1846
+"mf, popularity only",2,20,1825
+"mf, popularity only",2,21,1709
+"mf, popularity only",2,22,1669
+"mf, popularity only",2,23,1854
+"mf, popularity only",2,24,1770
+"mf, popularity only",2,25,1864
+"mf, popularity only",2,26,1761
+"mf, popularity only",2,27,1770
+"mf, popularity only",2,28,1880
+"mf, popularity only",2,29,1795
+"mf, popularity only",2,30,1613
+"mf, popularity only",2,31,1576
+"mf, popularity only",2,32,1885
+"mf, popularity only",2,33,1660
+"mf, popularity only",2,34,1434
+"mf, popularity only",2,35,1585
+"mf, popularity only",2,36,1590
+"mf, popularity only",2,37,1621
+"mf, popularity only",2,38,1465
+"mf, popularity only",2,39,1645
+"mf, popularity only",2,40,1591
+"mf, popularity only",2,41,1461
+"mf, popularity only",2,42,1520
+"mf, popularity only",2,43,1585
+"mf, popularity only",2,44,1299
+"mf, popularity only",2,45,1270
+"mf, shuffled taste",2,1,0
+"mf, shuffled taste",2,2,1562
+"mf, shuffled taste",2,3,1671
+"mf, shuffled taste",2,4,2027
+"mf, shuffled taste",2,5,2077
+"mf, shuffled taste",2,6,2279
+"mf, shuffled taste",2,7,2498
+"mf, shuffled taste",2,8,2625
+"mf, shuffled taste",2,9,2755
+"mf, shuffled taste",2,10,2883
+"mf, shuffled taste",2,11,2946
+"mf, shuffled taste",2,12,2939
+"mf, shuffled taste",2,13,2944
+"mf, shuffled taste",2,14,2966
+"mf, shuffled taste",2,15,2921
+"mf, shuffled taste",2,16,2842
+"mf, shuffled taste",2,17,2899
+"mf, shuffled taste",2,18,2706
+"mf, shuffled taste",2,19,2786
+"mf, shuffled taste",2,20,2728
+"mf, shuffled taste",2,21,2621
+"mf, shuffled taste",2,22,2477
+"mf, shuffled taste",2,23,2468
+"mf, shuffled taste",2,24,2527
+"mf, shuffled taste",2,25,2426
+"mf, shuffled taste",2,26,2360
+"mf, shuffled taste",2,27,2358
+"mf, shuffled taste",2,28,2242
+"mf, shuffled taste",2,29,2190
+"mf, shuffled taste",2,30,2139
+"mf, shuffled taste",2,31,2068
+"mf, shuffled taste",2,32,2007
+"mf, shuffled taste",2,33,1947
+"mf, shuffled taste",2,34,1973
+"mf, shuffled taste",2,35,1952
+"mf, shuffled taste",2,36,1869
+"mf, shuffled taste",2,37,1772
+"mf, shuffled taste",2,38,1734
+"mf, shuffled taste",2,39,1693
+"mf, shuffled taste",2,40,1648
+"mf, shuffled taste",2,41,1671
+"mf, shuffled taste",2,42,1609
+"mf, shuffled taste",2,43,1537
+"mf, shuffled taste",2,44,1523
+"mf, shuffled taste",2,45,1485
+"mf, one-sided",2,1,0
+"mf, one-sided",2,2,1570
+"mf, one-sided",2,3,1319
+"mf, one-sided",2,4,1366
+"mf, one-sided",2,5,1445
+"mf, one-sided",2,6,1581
+"mf, one-sided",2,7,1666
+"mf, one-sided",2,8,1731
+"mf, one-sided",2,9,1891
+"mf, one-sided",2,10,1869
+"mf, one-sided",2,11,1891
+"mf, one-sided",2,12,2009
+"mf, one-sided",2,13,2101
+"mf, one-sided",2,14,2201
+"mf, one-sided",2,15,2300
+"mf, one-sided",2,16,2380
+"mf, one-sided",2,17,2426
+"mf, one-sided",2,18,2425
+"mf, one-sided",2,19,2413
+"mf, one-sided",2,20,2448
+"mf, one-sided",2,21,2381
+"mf, one-sided",2,22,2434
+"mf, one-sided",2,23,2383
+"mf, one-sided",2,24,2348
+"mf, one-sided",2,25,2239
+"mf, one-sided",2,26,2289
+"mf, one-sided",2,27,2294
+"mf, one-sided",2,28,2252
+"mf, one-sided",2,29,2200
+"mf, one-sided",2,30,2198
+"mf, one-sided",2,31,2195
+"mf, one-sided",2,32,2113
+"mf, one-sided",2,33,1941
+"mf, one-sided",2,34,1983
+"mf, one-sided",2,35,1964
+"mf, one-sided",2,36,2021
+"mf, one-sided",2,37,1859
+"mf, one-sided",2,38,1858
+"mf, one-sided",2,39,1814
+"mf, one-sided",2,40,1847
+"mf, one-sided",2,41,1787
+"mf, one-sided",2,42,1711
+"mf, one-sided",2,43,1718
+"mf, one-sided",2,44,1732
+"mf, one-sided",2,45,1704
+mf,2,1,0
+mf,2,2,1570
+mf,2,3,2009
+mf,2,4,2202
+mf,2,5,2529
+mf,2,6,2618
+mf,2,7,2818
+mf,2,8,2904
+mf,2,9,3136
+mf,2,10,3419
+mf,2,11,3578
+mf,2,12,3656
+mf,2,13,3801
+mf,2,14,3927
+mf,2,15,4048
+mf,2,16,4034
+mf,2,17,3799
+mf,2,18,3774
+mf,2,19,3683
+mf,2,20,3615
+mf,2,21,3645
+mf,2,22,3427
+mf,2,23,3252
+mf,2,24,3078
+mf,2,25,3057
+mf,2,26,2828
+mf,2,27,2711
+mf,2,28,2625
+mf,2,29,2541
+mf,2,30,2401
+mf,2,31,2288
+mf,2,32,2205
+mf,2,33,2106
+mf,2,34,2146
+mf,2,35,1918
+mf,2,36,1900
+mf,2,37,1790
+mf,2,38,1714
+mf,2,39,1673
+mf,2,40,1582
+mf,2,41,1611
+mf,2,42,1623
+mf,2,43,1417
+mf,2,44,1402
+mf,2,45,1296
+one_sided_oracle,2,1,0
+one_sided_oracle,2,2,1901
+one_sided_oracle,2,3,2719
+one_sided_oracle,2,4,3158
+one_sided_oracle,2,5,3426
+one_sided_oracle,2,6,3638
+one_sided_oracle,2,7,3672
+one_sided_oracle,2,8,3760
+one_sided_oracle,2,9,3825
+one_sided_oracle,2,10,3825
+one_sided_oracle,2,11,3786
+one_sided_oracle,2,12,3884
+one_sided_oracle,2,13,3903
+one_sided_oracle,2,14,3758
+one_sided_oracle,2,15,3658
+one_sided_oracle,2,16,3597
+one_sided_oracle,2,17,3575
+one_sided_oracle,2,18,3522
+one_sided_oracle,2,19,3444
+one_sided_oracle,2,20,3384
+one_sided_oracle,2,21,3207
+one_sided_oracle,2,22,3174
+one_sided_oracle,2,23,3070
+one_sided_oracle,2,24,2931
+one_sided_oracle,2,25,2835
+one_sided_oracle,2,26,2766
+one_sided_oracle,2,27,2692
+one_sided_oracle,2,28,2579
+one_sided_oracle,2,29,2470
+one_sided_oracle,2,30,2392
+one_sided_oracle,2,31,2393
+one_sided_oracle,2,32,2227
+one_sided_oracle,2,33,2131
+one_sided_oracle,2,34,2051
+one_sided_oracle,2,35,1975
+one_sided_oracle,2,36,1971
+one_sided_oracle,2,37,1941
+one_sided_oracle,2,38,1888
+one_sided_oracle,2,39,1753
+one_sided_oracle,2,40,1631
+one_sided_oracle,2,41,1638
+one_sided_oracle,2,42,1607
+one_sided_oracle,2,43,1521
+one_sided_oracle,2,44,1480
+one_sided_oracle,2,45,1421
+reciprocal_oracle,2,1,0
+reciprocal_oracle,2,2,7546
+reciprocal_oracle,2,3,7281
+reciprocal_oracle,2,4,7650
+reciprocal_oracle,2,5,7389
+reciprocal_oracle,2,6,7120
+reciprocal_oracle,2,7,6867
+reciprocal_oracle,2,8,6561
+reciprocal_oracle,2,9,6197
+reciprocal_oracle,2,10,5976
+reciprocal_oracle,2,11,5736
+reciprocal_oracle,2,12,5443
+reciprocal_oracle,2,13,5135
+reciprocal_oracle,2,14,4870
+reciprocal_oracle,2,15,4419
+reciprocal_oracle,2,16,4182
+reciprocal_oracle,2,17,4005
+reciprocal_oracle,2,18,3680
+reciprocal_oracle,2,19,3449
+reciprocal_oracle,2,20,3194
+reciprocal_oracle,2,21,3049
+reciprocal_oracle,2,22,2811
+reciprocal_oracle,2,23,2593
+reciprocal_oracle,2,24,2474
+reciprocal_oracle,2,25,2385
+reciprocal_oracle,2,26,2153
+reciprocal_oracle,2,27,2028
+reciprocal_oracle,2,28,1934
+reciprocal_oracle,2,29,1837
+reciprocal_oracle,2,30,1684
+reciprocal_oracle,2,31,1630
+reciprocal_oracle,2,32,1546
+reciprocal_oracle,2,33,1463
+reciprocal_oracle,2,34,1369
+reciprocal_oracle,2,35,1280
+reciprocal_oracle,2,36,1226
+reciprocal_oracle,2,37,1084
+reciprocal_oracle,2,38,1141
+reciprocal_oracle,2,39,1063
+reciprocal_oracle,2,40,941
+reciprocal_oracle,2,41,952
+reciprocal_oracle,2,42,849
+reciprocal_oracle,2,43,819
+reciprocal_oracle,2,44,784
+reciprocal_oracle,2,45,758

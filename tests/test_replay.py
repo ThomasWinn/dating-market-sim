@@ -6,6 +6,7 @@ import pytest
 from rankers.base import Ranker
 from rankers.baselines import PopularityRanker, RandomRanker, ReciprocalOracle
 from rankers.elo import EloRanker
+from rankers.mf import MFRanker
 from rankers.recon import ReconRanker
 from sim.config import AGE_RANGE, TRAITS, Config
 from sim.market import simulate
@@ -78,6 +79,22 @@ def test_reciprocal_reason_is_both_true_chances(world):
     v, s = b["viewer"][i], b["shown"][i]
     assert b["r1"][i] == pytest.approx(world.Q[v, s], abs=1e-4)
     assert b["r2"][i] == pytest.approx(world.P_back[s, v], abs=1e-4)
+
+
+def test_mf_reason_is_both_guesses_that_morning(world):
+    ranker, morning = MFRanker(), {}
+    scores = ranker.scores
+
+    def keep(side, state):
+        morning[state.day, side] = scores(side, state)
+        return morning[state.day, side]
+
+    ranker.scores = keep
+    b = columns(build_replay(world, ranker))
+    rows = np.flatnonzero(b["day"] == CFG.days - 1)
+    for i in np.random.default_rng(0).choice(rows, 10, replace=False):
+        score = morning[CFG.days - 1, SIDES[b["side"][i]]][b["viewer"][i], b["shown"][i]]
+        assert b["r1"][i] * b["r2"][i] == pytest.approx(score, abs=1e-3)
 
 
 def test_recon_reason_uses_both_directions(world):

@@ -8,6 +8,7 @@ x is the viewer and y is the person shown:
     popularity          likes y had received, 0
     elo                 x's rating percentile, y's rating percentile
     recon               compat(x → y), compat(y → x)
+    mf                  its guess that x likes y, its guess that y likes x
     one_sided_oracle    P(x likes y), 0
     reciprocal_oracle   P(x likes y), P(y likes x back)
 
@@ -50,6 +51,11 @@ CATALOG = [
         "recon",
         "RECON",
         "Learns your type from who you've liked, and shows people who fit both ways.",
+    ),
+    (
+        "mf",
+        "Matrix factorization",
+        "Learns hidden taste from everyone's likes and passes, and shows likely matches.",
     ),
     (
         "one_sided_oracle",
@@ -100,6 +106,8 @@ def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray,
                 fit[s] = compatibility(preference_profiles(counts), ranker.bins[OTHER[s]])
                 fit[s][counts.sum(axis=(1, 2)) == 0] = np.nan
             return fit[side], fit[other].T
+        case "mf":
+            return ranker.chances(side), ranker.chances(other).T
         case "one_sided_oracle":
             return state.world.probs(side), zero
         case "reciprocal_oracle":

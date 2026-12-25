@@ -77,6 +77,11 @@ class Config:
     elo_start: float = 1500.0
     elo_k: float = 32.0  # K: most a rating can move per swipe. Higher = faster but noisier
     recon_bins: int = 5  # RECON cuts each trait into this many equal-width buckets
+    # Matrix factorization: chosen by matches made on seeds 100 and up, at 500 and 2,000 per side.
+    mf_dims: int = 4  # taste dimensions matrix factorization learns per person
+    mf_average_penalty: float = 0.3  # λ_avg: higher = slower to believe someone is popular or picky
+    mf_taste_penalty: float = 0.5  # λ_taste: higher = slower to believe someone has a type
+    mf_sweeps: int = 5  # refitting steps per night, starting from yesterday's numbers
 
 
 # Exposure target: the share of the other side an average user sees while browsing over a

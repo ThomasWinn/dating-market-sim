@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from sim.calibration import agreement, held_out_shares, mutual, pair_part
+from sim.calibration import agreement, auc, held_out_shares, mutual, pair_part
 from sim.config import Config
 from sim.preferences import build_world, visible_fit
 
@@ -13,6 +13,12 @@ def noise(shape, seed=0):
 def test_pair_part_removes_pickiness_and_popularity():
     picky, popular = noise((60, 1), 1), noise((1, 40), 2)
     np.testing.assert_allclose(pair_part(3 + picky + popular), 0, atol=1e-12)
+
+
+def test_auc_by_hand():
+    guess, likes = np.array([0.9, 0.2, 0.6, 0.4]), np.array([True, False, False, True])
+    # Yes-no pairs in the right order: 0.9 beats both, 0.4 beats only 0.2. So 3 of 4.
+    assert auc(guess, likes) == pytest.approx(0.75)
 
 
 def test_agreement_is_popularitys_share_within_a_person():

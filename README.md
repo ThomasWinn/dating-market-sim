@@ -21,7 +21,7 @@ The full plan is in [`dating-market-simulator.md`](dating-market-simulator.md).
 |---|---|---|
 | 1 | Simulator (classroom mode) plus random, popularity, Elo, one-sided and reciprocal oracles, and Gale-Shapley | **Done** |
 | 2 | Reproduce MODE's synthetic experiment, then run MODE inside the simulator | Next |
-| 3 | Matrix factorization per direction, to estimate preferences from logs | Planned |
+| 3 | Matrix factorization per direction, live in the market and tested on logs | **Done** |
 | 4 | Hinge-style reciprocal two-tower in PyTorch | Planned |
 
 How Phase 1 was built, step by step and with the reasoning, is in
@@ -90,6 +90,7 @@ women's), how many likes they read, and how serious they are about dating are st
 | Reciprocal oracle | who you'd most likely match with (you like them × they like you back) |
 | Gale-Shapley | one stable-matching partner a day (a top pick) |
 | RECON | people who fit the type you've liked so far, and whose type you fit |
+| Matrix factorization | who you'd most likely match with, guessed from everyone's likes and passes |
 
 The oracles read the true preferences. They're reference points, not something an app could
 run.
@@ -133,15 +134,45 @@ All numbers are for the default market at 2,000 per side on average (2,400 men, 
 3. **Matching profiles doesn't beat random.** RECON learns your type from the profiles you liked, but
    profiles explain only about 1% of real choices, so its picks are only 4% likelier to match than
    random ones. It also shows many pairs to both people, so 17% fewer distinct pairs meet, and it
-   ends 3% behind ends 3% behind random (7% at 500 per side). Put people's whole type on their profile instead, and
-   it pulls 3% ahead at 500 per side.
-4. **There is a lot left to learn.** The reciprocal oracle makes over twice as many matches as anything
-   here that a real app could run. That gap is what the learned models in the next phases are for.
+   ends 3% behind random (7% at 500 per side). Put people's whole type on their profile instead, and it
+   pulls 3% ahead at 500 per side.
+4. **There is a lot left to learn.** The reciprocal oracle makes over twice as many matches as any of
+   the simple rankers. Matrix factorization, below, closes 65% of that gap.
 5. **Better pairs per impression can still mean fewer matches.** Elo's and Gale-Shapley's lists are
    mutual (if A is shown B, B is shown A), so they cover fewer distinct pairs. Elo lands below
    random, and Gale-Shapley's daily pick makes well under half as many matches as the reciprocal top-1.
 
 The order is the same at 500, 1,000 and 2,000 per side (RECON checked at 500 and 2,000).
+
+## Phase 3 results: matrix factorization
+
+![Matches per day, and what the model learns](results/n2000/04_mf.png)
+
+It reads nothing but likes and passes, and starts each run knowing nobody. Points over random:
+
+| | 500 per side (11 days) | 2,000 per side (44 days) |
+|---|---|---|
+| Knowing who is popular | +30 | +9 |
+| Not sending everyone to the same people | +31 | +51 |
+| Knowing people's taste | +14 | +29 |
+| **Matrix factorization in total** | **+75%** | **+89%** |
+| Reciprocal oracle | +136% | +136% |
+
+1. **Much of the gain isn't taste.** The middle row comes from a control that serves everyone with some
+   other person's learned taste. Those lists are wrong but different, so likes spread out, and that alone is
+   worth a lot. Without the control, all of it would have looked like learned taste.
+2. **Asking "will they like me back?" still pays when it has to be learned:** 33% more matches than the
+   same model ranking only by who you'd like (21% at 500 per side).
+3. **Taste takes far more data than popularity.** From 11 days of random's logs at 500 per side, the model
+   recovers who is popular (correlation 0.88 to 0.99) but almost nothing about women's taste (0.02),
+   because women like 10% of profiles. After 44 days at 2,000 per side that reaches 0.34, and 0.56 for men.
+4. **A model's score on its own logs can pick the wrong model.** Predicting women's likes, one trained on
+   popularity's logs scores 0.84 on its own held-out data, better than one trained on random's logs (0.80).
+   On everyone, it's worse (0.78 vs. 0.80), and it guesses 7.7% likes where the truth is 5.6%. Those
+   logs rarely include unpopular people. `experiments/06_exposure_bias.py` has the full table.
+
+It learns 4 taste dimensions, which is also how many the simulator's hidden vibe has. A real app
+wouldn't know that number. With 8, it made about 4% fewer matches at 500 per side in tuning, and about the same at 2,000.
 
 ### Limitations
 
@@ -156,11 +187,13 @@ The order is the same at 500, 1,000 and 2,000 per side (RECON checked at 500 and
 
 ```bash
 uv sync
-uv run pytest                                            # 138 tests, ~7 s
+uv run pytest                                            # 158 tests, ~13 s
 uv run python experiments/01_baselines_sweep.py          # 500/side, ~3 s
 uv run python experiments/01_baselines_sweep.py --n 2000 # final numbers, ~2 min on 14 cores
 uv run python experiments/01c_scale_check.py             # 500 / 1,000 / 2,000 per side
 uv run python experiments/01d_top_pick.py                # Gale-Shapley as a daily top pick
+uv run python experiments/04_mf.py                       # matrix factorization, 500/side, ~15 s
+uv run python experiments/06_exposure_bias.py            # training on different logs, ~15 s
 uv run python experiments/02_calibration.py              # simulated likes vs. real ones, ~15 s
 uv run ruff check .
 ```
@@ -181,8 +214,9 @@ sim/
   metrics.py      matches, Gini, dead likes, zero-match share, appeal deciles
   runner.py       parallel sweeps
   plots.py        shared chart style
-rankers/          random, popularity, oracles, Elo, Gale-Shapley, RECON
-experiments/      01 sweep, 01c scale check, 01d top pick, 02 calibration, people fit, viewer export
+rankers/          random, popularity, oracles, Elo, Gale-Shapley, RECON, matrix factorization
+experiments/      01 sweep, 01c scale check, 01d top pick, 02 calibration, 04 matrix factorization,
+                  06 exposure bias, people fit, viewer export
 tests/            invariants and sanity checks from the plan
 results/          charts and CSVs
 notes/            the build log

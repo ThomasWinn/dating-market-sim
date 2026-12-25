@@ -127,6 +127,9 @@ export function personHistory(replay, side, id, day) {
 
 const pct = (x) => `${Math.round(100 * x)}%`;
 
+const mutualChance = (r1, r2) =>
+  `${pct(r1)} chance you like them × ${pct(r2)} they like you back = ${pct(r1 * r2)}`;
+
 // null = that person hadn't liked anyone yet, so RECON didn't know their type.
 function reconReason(r1, r2) {
   if (r1 === null && r2 === null) return "Random draw: neither of you has liked anyone yet";
@@ -147,10 +150,12 @@ export function reasonText(ranker, r1, r2, isExploration) {
       return `Similar ratings: you're at ${pct(r1)}, they're at ${pct(r2)}`;
     case "recon":
       return reconReason(r1, r2);
+    case "mf":
+      return `Our guess: ${mutualChance(r1, r2)}`;
     case "one_sided_oracle":
       return `${pct(r1)} chance you like them`;
     case "reciprocal_oracle":
-      return `${pct(r1)} chance you like them × ${pct(r2)} they like you back = ${pct(r1 * r2)}`;
+      return mutualChance(r1, r2);
   }
   throw new Error(`No reason text for ${ranker}`);
 }

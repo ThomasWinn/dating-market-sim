@@ -14,6 +14,7 @@ from rankers.baselines import (
 )
 from rankers.elo import EloRanker
 from rankers.gale_shapley import GaleShapleyRanker
+from rankers.mf import MFRanker, OneSidedMFRanker, ShuffledMFRanker
 from rankers.recon import ReconRanker
 from sim.config import Config
 from sim.market import simulate
@@ -33,6 +34,9 @@ RANKERS = {
         ReciprocalOracle,
         GaleShapleyRanker,
         ReconRanker,
+        MFRanker,
+        OneSidedMFRanker,
+        ShuffledMFRanker,
     )
 }
 

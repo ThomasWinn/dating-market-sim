@@ -1,0 +1,961 @@
+ranker,seed,day,matches
+random,0,1,0
+random,0,2,401
+random,0,3,423
+random,0,4,375
+random,0,5,374
+random,0,6,376
+random,0,7,385
+random,0,8,410
+random,0,9,363
+random,0,10,377
+random,0,11,361
+random,0,12,376
+recon,0,1,0
+recon,0,2,401
+recon,0,3,366
+recon,0,4,310
+recon,0,5,298
+recon,0,6,332
+recon,0,7,330
+recon,0,8,320
+recon,0,9,349
+recon,0,10,365
+recon,0,11,333
+recon,0,12,330
+"mf, popularity only",0,1,0
+"mf, popularity only",0,2,401
+"mf, popularity only",0,3,367
+"mf, popularity only",0,4,410
+"mf, popularity only",0,5,571
+"mf, popularity only",0,6,590
+"mf, popularity only",0,7,573
+"mf, popularity only",0,8,510
+"mf, popularity only",0,9,493
+"mf, popularity only",0,10,507
+"mf, popularity only",0,11,406
+"mf, popularity only",0,12,405
+"mf, shuffled taste",0,1,0
+"mf, shuffled taste",0,2,386
+"mf, shuffled taste",0,3,522
+"mf, shuffled taste",0,4,631
+"mf, shuffled taste",0,5,745
+"mf, shuffled taste",0,6,773
+"mf, shuffled taste",0,7,729
+"mf, shuffled taste",0,8,657
+"mf, shuffled taste",0,9,585
+"mf, shuffled taste",0,10,556
+"mf, shuffled taste",0,11,480
+"mf, shuffled taste",0,12,410
+"mf, one-sided",0,1,0
+"mf, one-sided",0,2,415
+"mf, one-sided",0,3,495
+"mf, one-sided",0,4,531
+"mf, one-sided",0,5,569
+"mf, one-sided",0,6,596
+"mf, one-sided",0,7,600
+"mf, one-sided",0,8,607
+"mf, one-sided",0,9,554
+"mf, one-sided",0,10,573
+"mf, one-sided",0,11,535
+"mf, one-sided",0,12,508
+mf,0,1,0
+mf,0,2,415
+mf,0,3,574
+mf,0,4,699
+mf,0,5,775
+mf,0,6,788
+mf,0,7,751
+mf,0,8,751
+mf,0,9,714
+mf,0,10,670
+mf,0,11,596
+mf,0,12,537
+one_sided_oracle,0,1,0
+one_sided_oracle,0,2,718
+one_sided_oracle,0,3,930
+one_sided_oracle,0,4,1023
+one_sided_oracle,0,5,975
+one_sided_oracle,0,6,906
+one_sided_oracle,0,7,809
+one_sided_oracle,0,8,721
+one_sided_oracle,0,9,591
+one_sided_oracle,0,10,503
+one_sided_oracle,0,11,454
+one_sided_oracle,0,12,363
+reciprocal_oracle,0,1,0
+reciprocal_oracle,0,2,1815
+reciprocal_oracle,0,3,1421
+reciprocal_oracle,0,4,1458
+reciprocal_oracle,0,5,1214
+reciprocal_oracle,0,6,935
+reciprocal_oracle,0,7,703
+reciprocal_oracle,0,8,544
+reciprocal_oracle,0,9,458
+reciprocal_oracle,0,10,358
+reciprocal_oracle,0,11,281
+reciprocal_oracle,0,12,230
+random,1,1,0
+random,1,2,368
+random,1,3,373
+random,1,4,365
+random,1,5,360
+random,1,6,384
+random,1,7,363
+random,1,8,353
+random,1,9,340
+random,1,10,319
+random,1,11,348
+random,1,12,328
+recon,1,1,0
+recon,1,2,368
+recon,1,3,323
+recon,1,4,311
+recon,1,5,317
+recon,1,6,302
+recon,1,7,294
+recon,1,8,291
+recon,1,9,332
+recon,1,10,323
+recon,1,11,329
+recon,1,12,353
+"mf, popularity only",1,1,0
+"mf, popularity only",1,2,368
+"mf, popularity only",1,3,364
+"mf, popularity only",1,4,418
+"mf, popularity only",1,5,595
+"mf, popularity only",1,6,500
+"mf, popularity only",1,7,510
+"mf, popularity only",1,8,493
+"mf, popularity only",1,9,467
+"mf, popularity only",1,10,439
+"mf, popularity only",1,11,406
+"mf, popularity only",1,12,370
+"mf, shuffled taste",1,1,0
+"mf, shuffled taste",1,2,370
+"mf, shuffled taste",1,3,568
+"mf, shuffled taste",1,4,664
+"mf, shuffled taste",1,5,713
+"mf, shuffled taste",1,6,711
+"mf, shuffled taste",1,7,660
+"mf, shuffled taste",1,8,596
+"mf, shuffled taste",1,9,562
+"mf, shuffled taste",1,10,519
+"mf, shuffled taste",1,11,443
+"mf, shuffled taste",1,12,418
+"mf, one-sided",1,1,0
+"mf, one-sided",1,2,344
+"mf, one-sided",1,3,424
+"mf, one-sided",1,4,522
+"mf, one-sided",1,5,535
+"mf, one-sided",1,6,542
+"mf, one-sided",1,7,558
+"mf, one-sided",1,8,537
+"mf, one-sided",1,9,530
+"mf, one-sided",1,10,514
+"mf, one-sided",1,11,492
+"mf, one-sided",1,12,465
+mf,1,1,0
+mf,1,2,344
+mf,1,3,598
+mf,1,4,652
+mf,1,5,700
+mf,1,6,733
+mf,1,7,693
+mf,1,8,689
+mf,1,9,618
+mf,1,10,605
+mf,1,11,545
+mf,1,12,523
+one_sided_oracle,1,1,0
+one_sided_oracle,1,2,757
+one_sided_oracle,1,3,897
+one_sided_oracle,1,4,1002
+one_sided_oracle,1,5,880
+one_sided_oracle,1,6,865
+one_sided_oracle,1,7,752
+one_sided_oracle,1,8,665
+one_sided_oracle,1,9,592
+one_sided_oracle,1,10,503
+one_sided_oracle,1,11,438
+one_sided_oracle,1,12,398
+reciprocal_oracle,1,1,0
+reciprocal_oracle,1,2,1899
+reciprocal_oracle,1,3,1486
+reciprocal_oracle,1,4,1471
+reciprocal_oracle,1,5,1153
+reciprocal_oracle,1,6,889
+reciprocal_oracle,1,7,664
+reciprocal_oracle,1,8,513
+reciprocal_oracle,1,9,428
+reciprocal_oracle,1,10,361
+reciprocal_oracle,1,11,231
+reciprocal_oracle,1,12,234
+random,2,1,0
+random,2,2,411
+random,2,3,378
+random,2,4,406
+random,2,5,354
+random,2,6,351
+random,2,7,356
+random,2,8,368
+random,2,9,367
+random,2,10,329
+random,2,11,361
+random,2,12,354
+recon,2,1,0
+recon,2,2,411
+recon,2,3,321
+recon,2,4,307
+recon,2,5,306
+recon,2,6,332
+recon,2,7,335
+recon,2,8,295
+recon,2,9,306
+recon,2,10,333
+recon,2,11,331
+recon,2,12,320
+"mf, popularity only",2,1,0
+"mf, popularity only",2,2,411
+"mf, popularity only",2,3,332
+"mf, popularity only",2,4,369
+"mf, popularity only",2,5,575
+"mf, popularity only",2,6,582
+"mf, popularity only",2,7,572
+"mf, popularity only",2,8,508
+"mf, popularity only",2,9,510
+"mf, popularity only",2,10,481
+"mf, popularity only",2,11,424
+"mf, popularity only",2,12,387
+"mf, shuffled taste",2,1,0
+"mf, shuffled taste",2,2,398
+"mf, shuffled taste",2,3,529
+"mf, shuffled taste",2,4,663
+"mf, shuffled taste",2,5,724
+"mf, shuffled taste",2,6,711
+"mf, shuffled taste",2,7,672
+"mf, shuffled taste",2,8,667
+"mf, shuffled taste",2,9,557
+"mf, shuffled taste",2,10,507
+"mf, shuffled taste",2,11,444
+"mf, shuffled taste",2,12,416
+"mf, one-sided",2,1,0
+"mf, one-sided",2,2,352
+"mf, one-sided",2,3,414
+"mf, one-sided",2,4,477
+"mf, one-sided",2,5,602
+"mf, one-sided",2,6,569
+"mf, one-sided",2,7,559
+"mf, one-sided",2,8,478
+"mf, one-sided",2,9,606
+"mf, one-sided",2,10,594
+"mf, one-sided",2,11,521
+"mf, one-sided",2,12,507
+mf,2,1,0
+mf,2,2,352
+mf,2,3,575
+mf,2,4,644
+mf,2,5,771
+mf,2,6,740
+mf,2,7,740
+mf,2,8,714
+mf,2,9,626
+mf,2,10,618
+mf,2,11,607
+mf,2,12,542
+one_sided_oracle,2,1,0
+one_sided_oracle,2,2,709
+one_sided_oracle,2,3,907
+one_sided_oracle,2,4,951
+one_sided_oracle,2,5,905
+one_sided_oracle,2,6,877
+one_sided_oracle,2,7,780
+one_sided_oracle,2,8,699
+one_sided_oracle,2,9,614
+one_sided_oracle,2,10,515
+one_sided_oracle,2,11,475
+one_sided_oracle,2,12,394
+reciprocal_oracle,2,1,0
+reciprocal_oracle,2,2,1856
+reciprocal_oracle,2,3,1486
+reciprocal_oracle,2,4,1471
+reciprocal_oracle,2,5,1145
+reciprocal_oracle,2,6,868
+reciprocal_oracle,2,7,656
+reciprocal_oracle,2,8,569
+reciprocal_oracle,2,9,448
+reciprocal_oracle,2,10,337
+reciprocal_oracle,2,11,296
+reciprocal_oracle,2,12,232
+random,3,1,0
+random,3,2,378
+random,3,3,366
+random,3,4,346
+random,3,5,379
+random,3,6,342
+random,3,7,335
+random,3,8,343
+random,3,9,309
+random,3,10,325
+random,3,11,347
+random,3,12,312
+recon,3,1,0
+recon,3,2,378
+recon,3,3,373
+recon,3,4,290
+recon,3,5,310
+recon,3,6,333
+recon,3,7,360
+recon,3,8,318
+recon,3,9,333
+recon,3,10,351
+recon,3,11,280
+recon,3,12,306
+"mf, popularity only",3,1,0
+"mf, popularity only",3,2,378
+"mf, popularity only",3,3,338
+"mf, popularity only",3,4,426
+"mf, popularity only",3,5,589
+"mf, popularity only",3,6,548
+"mf, popularity only",3,7,506
+"mf, popularity only",3,8,520
+"mf, popularity only",3,9,469
+"mf, popularity only",3,10,424
+"mf, popularity only",3,11,400
+"mf, popularity only",3,12,382
+"mf, shuffled taste",3,1,0
+"mf, shuffled taste",3,2,334
+"mf, shuffled taste",3,3,594
+"mf, shuffled taste",3,4,631
+"mf, shuffled taste",3,5,703
+"mf, shuffled taste",3,6,666
+"mf, shuffled taste",3,7,695
+"mf, shuffled taste",3,8,632
+"mf, shuffled taste",3,9,563
+"mf, shuffled taste",3,10,500
+"mf, shuffled taste",3,11,434
+"mf, shuffled taste",3,12,402
+"mf, one-sided",3,1,0
+"mf, one-sided",3,2,369
+"mf, one-sided",3,3,481
+"mf, one-sided",3,4,555
+"mf, one-sided",3,5,616
+"mf, one-sided",3,6,604
+"mf, one-sided",3,7,605
+"mf, one-sided",3,8,573
+"mf, one-sided",3,9,531
+"mf, one-sided",3,10,517
+"mf, one-sided",3,11,533
+"mf, one-sided",3,12,423
+mf,3,1,0
+mf,3,2,369
+mf,3,3,586
+mf,3,4,655
+mf,3,5,744
+mf,3,6,723
+mf,3,7,710
+mf,3,8,675
+mf,3,9,650
+mf,3,10,546
+mf,3,11,587
+mf,3,12,475
+one_sided_oracle,3,1,0
+one_sided_oracle,3,2,751
+one_sided_oracle,3,3,924
+one_sided_oracle,3,4,965
+one_sided_oracle,3,5,937
+one_sided_oracle,3,6,868
+one_sided_oracle,3,7,741
+one_sided_oracle,3,8,625
+one_sided_oracle,3,9,570
+one_sided_oracle,3,10,483
+one_sided_oracle,3,11,403
+one_sided_oracle,3,12,350
+reciprocal_oracle,3,1,0
+reciprocal_oracle,3,2,1741
+reciprocal_oracle,3,3,1363
+reciprocal_oracle,3,4,1488
+reciprocal_oracle,3,5,1137
+reciprocal_oracle,3,6,862
+reciprocal_oracle,3,7,677
+reciprocal_oracle,3,8,504
+reciprocal_oracle,3,9,425
+reciprocal_oracle,3,10,314
+reciprocal_oracle,3,11,266
+reciprocal_oracle,3,12,198
+random,4,1,0
+random,4,2,391
+random,4,3,379
+random,4,4,352
+random,4,5,345
+random,4,6,353
+random,4,7,376
+random,4,8,389
+random,4,9,361
+random,4,10,349
+random,4,11,354
+random,4,12,338
+recon,4,1,0
+recon,4,2,391
+recon,4,3,342
+recon,4,4,321
+recon,4,5,329
+recon,4,6,309
+recon,4,7,353
+recon,4,8,350
+recon,4,9,309
+recon,4,10,313
+recon,4,11,373
+recon,4,12,310
+"mf, popularity only",4,1,0
+"mf, popularity only",4,2,391
+"mf, popularity only",4,3,365
+"mf, popularity only",4,4,434
+"mf, popularity only",4,5,567
+"mf, popularity only",4,6,637
+"mf, popularity only",4,7,506
+"mf, popularity only",4,8,507
+"mf, popularity only",4,9,488
+"mf, popularity only",4,10,495
+"mf, popularity only",4,11,431
+"mf, popularity only",4,12,422
+"mf, shuffled taste",4,1,0
+"mf, shuffled taste",4,2,405
+"mf, shuffled taste",4,3,645
+"mf, shuffled taste",4,4,687
+"mf, shuffled taste",4,5,730
+"mf, shuffled taste",4,6,762
+"mf, shuffled taste",4,7,729
+"mf, shuffled taste",4,8,658
+"mf, shuffled taste",4,9,576
+"mf, shuffled taste",4,10,514
+"mf, shuffled taste",4,11,479
+"mf, shuffled taste",4,12,404
+"mf, one-sided",4,1,0
+"mf, one-sided",4,2,379
+"mf, one-sided",4,3,502
+"mf, one-sided",4,4,576
+"mf, one-sided",4,5,537
+"mf, one-sided",4,6,581
+"mf, one-sided",4,7,549
+"mf, one-sided",4,8,509
+"mf, one-sided",4,9,514
+"mf, one-sided",4,10,484
+"mf, one-sided",4,11,483
+"mf, one-sided",4,12,416
+mf,4,1,0
+mf,4,2,379
+mf,4,3,626
+mf,4,4,715
+mf,4,5,767
+mf,4,6,781
+mf,4,7,741
+mf,4,8,670
+mf,4,9,633
+mf,4,10,599
+mf,4,11,552
+mf,4,12,510
+one_sided_oracle,4,1,0
+one_sided_oracle,4,2,699
+one_sided_oracle,4,3,860
+one_sided_oracle,4,4,932
+one_sided_oracle,4,5,905
+one_sided_oracle,4,6,861
+one_sided_oracle,4,7,770
+one_sided_oracle,4,8,648
+one_sided_oracle,4,9,598
+one_sided_oracle,4,10,559
+one_sided_oracle,4,11,478
+one_sided_oracle,4,12,421
+reciprocal_oracle,4,1,0
+reciprocal_oracle,4,2,1920
+reciprocal_oracle,4,3,1478
+reciprocal_oracle,4,4,1453
+reciprocal_oracle,4,5,1166
+reciprocal_oracle,4,6,885
+reciprocal_oracle,4,7,702
+reciprocal_oracle,4,8,560
+reciprocal_oracle,4,9,443
+reciprocal_oracle,4,10,345
+reciprocal_oracle,4,11,236
+reciprocal_oracle,4,12,237
+random,5,1,0
+random,5,2,423
+random,5,3,395
+random,5,4,402
+random,5,5,383
+random,5,6,343
+random,5,7,377
+random,5,8,389
+random,5,9,373
+random,5,10,376
+random,5,11,346
+random,5,12,324
+recon,5,1,0
+recon,5,2,423
+recon,5,3,360
+recon,5,4,276
+recon,5,5,313
+recon,5,6,334
+recon,5,7,326
+recon,5,8,315
+recon,5,9,334
+recon,5,10,337
+recon,5,11,335
+recon,5,12,349
+"mf, popularity only",5,1,0
+"mf, popularity only",5,2,423
+"mf, popularity only",5,3,345
+"mf, popularity only",5,4,454
+"mf, popularity only",5,5,572
+"mf, popularity only",5,6,520
+"mf, popularity only",5,7,521
+"mf, popularity only",5,8,523
+"mf, popularity only",5,9,440
+"mf, popularity only",5,10,500
+"mf, popularity only",5,11,447
+"mf, popularity only",5,12,438
+"mf, shuffled taste",5,1,0
+"mf, shuffled taste",5,2,391
+"mf, shuffled taste",5,3,574
+"mf, shuffled taste",5,4,674
+"mf, shuffled taste",5,5,680
+"mf, shuffled taste",5,6,685
+"mf, shuffled taste",5,7,667
+"mf, shuffled taste",5,8,654
+"mf, shuffled taste",5,9,630
+"mf, shuffled taste",5,10,533
+"mf, shuffled taste",5,11,493
+"mf, shuffled taste",5,12,463
+"mf, one-sided",5,1,0
+"mf, one-sided",5,2,422
+"mf, one-sided",5,3,474
+"mf, one-sided",5,4,514
+"mf, one-sided",5,5,529
+"mf, one-sided",5,6,521
+"mf, one-sided",5,7,552
+"mf, one-sided",5,8,533
+"mf, one-sided",5,9,497
+"mf, one-sided",5,10,537
+"mf, one-sided",5,11,510
+"mf, one-sided",5,12,498
+mf,5,1,0
+mf,5,2,422
+mf,5,3,670
+mf,5,4,701
+mf,5,5,776
+mf,5,6,726
+mf,5,7,676
+mf,5,8,683
+mf,5,9,637
+mf,5,10,601
+mf,5,11,622
+mf,5,12,577
+one_sided_oracle,5,1,0
+one_sided_oracle,5,2,793
+one_sided_oracle,5,3,873
+one_sided_oracle,5,4,999
+one_sided_oracle,5,5,911
+one_sided_oracle,5,6,849
+one_sided_oracle,5,7,759
+one_sided_oracle,5,8,673
+one_sided_oracle,5,9,615
+one_sided_oracle,5,10,532
+one_sided_oracle,5,11,478
+one_sided_oracle,5,12,462
+reciprocal_oracle,5,1,0
+reciprocal_oracle,5,2,1950
+reciprocal_oracle,5,3,1567
+reciprocal_oracle,5,4,1537
+reciprocal_oracle,5,5,1180
+reciprocal_oracle,5,6,931
+reciprocal_oracle,5,7,695
+reciprocal_oracle,5,8,544
+reciprocal_oracle,5,9,429
+reciprocal_oracle,5,10,331
+reciprocal_oracle,5,11,294
+reciprocal_oracle,5,12,215
+random,6,1,0
+random,6,2,395
+random,6,3,349
+random,6,4,358
+random,6,5,391
+random,6,6,376
+random,6,7,334
+random,6,8,333
+random,6,9,339
+random,6,10,366
+random,6,11,318
+random,6,12,327
+recon,6,1,0
+recon,6,2,395
+recon,6,3,331
+recon,6,4,315
+recon,6,5,307
+recon,6,6,305
+recon,6,7,301
+recon,6,8,325
+recon,6,9,351
+recon,6,10,330
+recon,6,11,326
+recon,6,12,315
+"mf, popularity only",6,1,0
+"mf, popularity only",6,2,395
+"mf, popularity only",6,3,389
+"mf, popularity only",6,4,433
+"mf, popularity only",6,5,562
+"mf, popularity only",6,6,622
+"mf, popularity only",6,7,563
+"mf, popularity only",6,8,472
+"mf, popularity only",6,9,436
+"mf, popularity only",6,10,405
+"mf, popularity only",6,11,433
+"mf, popularity only",6,12,396
+"mf, shuffled taste",6,1,0
+"mf, shuffled taste",6,2,346
+"mf, shuffled taste",6,3,574
+"mf, shuffled taste",6,4,638
+"mf, shuffled taste",6,5,680
+"mf, shuffled taste",6,6,738
+"mf, shuffled taste",6,7,696
+"mf, shuffled taste",6,8,651
+"mf, shuffled taste",6,9,587
+"mf, shuffled taste",6,10,532
+"mf, shuffled taste",6,11,455
+"mf, shuffled taste",6,12,384
+"mf, one-sided",6,1,0
+"mf, one-sided",6,2,365
+"mf, one-sided",6,3,438
+"mf, one-sided",6,4,570
+"mf, one-sided",6,5,539
+"mf, one-sided",6,6,594
+"mf, one-sided",6,7,595
+"mf, one-sided",6,8,623
+"mf, one-sided",6,9,597
+"mf, one-sided",6,10,568
+"mf, one-sided",6,11,537
+"mf, one-sided",6,12,512
+mf,6,1,0
+mf,6,2,365
+mf,6,3,661
+mf,6,4,701
+mf,6,5,731
+mf,6,6,725
+mf,6,7,733
+mf,6,8,709
+mf,6,9,635
+mf,6,10,653
+mf,6,11,544
+mf,6,12,498
+one_sided_oracle,6,1,0
+one_sided_oracle,6,2,728
+one_sided_oracle,6,3,965
+one_sided_oracle,6,4,981
+one_sided_oracle,6,5,903
+one_sided_oracle,6,6,846
+one_sided_oracle,6,7,784
+one_sided_oracle,6,8,662
+one_sided_oracle,6,9,597
+one_sided_oracle,6,10,488
+one_sided_oracle,6,11,400
+one_sided_oracle,6,12,371
+reciprocal_oracle,6,1,0
+reciprocal_oracle,6,2,1717
+reciprocal_oracle,6,3,1420
+reciprocal_oracle,6,4,1477
+reciprocal_oracle,6,5,1180
+reciprocal_oracle,6,6,893
+reciprocal_oracle,6,7,665
+reciprocal_oracle,6,8,537
+reciprocal_oracle,6,9,403
+reciprocal_oracle,6,10,319
+reciprocal_oracle,6,11,252
+reciprocal_oracle,6,12,206
+random,7,1,0
+random,7,2,375
+random,7,3,360
+random,7,4,349
+random,7,5,359
+random,7,6,353
+random,7,7,338
+random,7,8,354
+random,7,9,314
+random,7,10,326
+random,7,11,348
+random,7,12,320
+recon,7,1,0
+recon,7,2,375
+recon,7,3,349
+recon,7,4,271
+recon,7,5,297
+recon,7,6,295
+recon,7,7,322
+recon,7,8,318
+recon,7,9,306
+recon,7,10,345
+recon,7,11,366
+recon,7,12,307
+"mf, popularity only",7,1,0
+"mf, popularity only",7,2,375
+"mf, popularity only",7,3,346
+"mf, popularity only",7,4,395
+"mf, popularity only",7,5,553
+"mf, popularity only",7,6,575
+"mf, popularity only",7,7,548
+"mf, popularity only",7,8,536
+"mf, popularity only",7,9,500
+"mf, popularity only",7,10,428
+"mf, popularity only",7,11,388
+"mf, popularity only",7,12,399
+"mf, shuffled taste",7,1,0
+"mf, shuffled taste",7,2,352
+"mf, shuffled taste",7,3,529
+"mf, shuffled taste",7,4,625
+"mf, shuffled taste",7,5,682
+"mf, shuffled taste",7,6,682
+"mf, shuffled taste",7,7,674
+"mf, shuffled taste",7,8,646
+"mf, shuffled taste",7,9,574
+"mf, shuffled taste",7,10,490
+"mf, shuffled taste",7,11,484
+"mf, shuffled taste",7,12,393
+"mf, one-sided",7,1,0
+"mf, one-sided",7,2,304
+"mf, one-sided",7,3,428
+"mf, one-sided",7,4,474
+"mf, one-sided",7,5,491
+"mf, one-sided",7,6,583
+"mf, one-sided",7,7,520
+"mf, one-sided",7,8,497
+"mf, one-sided",7,9,510
+"mf, one-sided",7,10,547
+"mf, one-sided",7,11,507
+"mf, one-sided",7,12,471
+mf,7,1,0
+mf,7,2,304
+mf,7,3,611
+mf,7,4,662
+mf,7,5,709
+mf,7,6,716
+mf,7,7,692
+mf,7,8,671
+mf,7,9,671
+mf,7,10,541
+mf,7,11,577
+mf,7,12,485
+one_sided_oracle,7,1,0
+one_sided_oracle,7,2,701
+one_sided_oracle,7,3,907
+one_sided_oracle,7,4,955
+one_sided_oracle,7,5,895
+one_sided_oracle,7,6,776
+one_sided_oracle,7,7,725
+one_sided_oracle,7,8,653
+one_sided_oracle,7,9,571
+one_sided_oracle,7,10,489
+one_sided_oracle,7,11,398
+one_sided_oracle,7,12,401
+reciprocal_oracle,7,1,0
+reciprocal_oracle,7,2,1881
+reciprocal_oracle,7,3,1508
+reciprocal_oracle,7,4,1439
+reciprocal_oracle,7,5,1100
+reciprocal_oracle,7,6,820
+reciprocal_oracle,7,7,639
+reciprocal_oracle,7,8,512
+reciprocal_oracle,7,9,417
+reciprocal_oracle,7,10,319
+reciprocal_oracle,7,11,276
+reciprocal_oracle,7,12,231
+random,8,1,0
+random,8,2,358
+random,8,3,385
+random,8,4,350
+random,8,5,337
+random,8,6,375
+random,8,7,339
+random,8,8,382
+random,8,9,339
+random,8,10,345
+random,8,11,324
+random,8,12,320
+recon,8,1,0
+recon,8,2,358
+recon,8,3,313
+recon,8,4,333
+recon,8,5,310
+recon,8,6,332
+recon,8,7,326
+recon,8,8,366
+recon,8,9,357
+recon,8,10,338
+recon,8,11,348
+recon,8,12,368
+"mf, popularity only",8,1,0
+"mf, popularity only",8,2,358
+"mf, popularity only",8,3,351
+"mf, popularity only",8,4,425
+"mf, popularity only",8,5,516
+"mf, popularity only",8,6,576
+"mf, popularity only",8,7,529
+"mf, popularity only",8,8,542
+"mf, popularity only",8,9,444
+"mf, popularity only",8,10,461
+"mf, popularity only",8,11,445
+"mf, popularity only",8,12,384
+"mf, shuffled taste",8,1,0
+"mf, shuffled taste",8,2,372
+"mf, shuffled taste",8,3,584
+"mf, shuffled taste",8,4,666
+"mf, shuffled taste",8,5,723
+"mf, shuffled taste",8,6,701
+"mf, shuffled taste",8,7,671
+"mf, shuffled taste",8,8,660
+"mf, shuffled taste",8,9,588
+"mf, shuffled taste",8,10,552
+"mf, shuffled taste",8,11,462
+"mf, shuffled taste",8,12,424
+"mf, one-sided",8,1,0
+"mf, one-sided",8,2,379
+"mf, one-sided",8,3,483
+"mf, one-sided",8,4,555
+"mf, one-sided",8,5,603
+"mf, one-sided",8,6,615
+"mf, one-sided",8,7,596
+"mf, one-sided",8,8,567
+"mf, one-sided",8,9,568
+"mf, one-sided",8,10,599
+"mf, one-sided",8,11,509
+"mf, one-sided",8,12,473
+mf,8,1,0
+mf,8,2,379
+mf,8,3,593
+mf,8,4,684
+mf,8,5,780
+mf,8,6,723
+mf,8,7,725
+mf,8,8,672
+mf,8,9,674
+mf,8,10,604
+mf,8,11,550
+mf,8,12,488
+one_sided_oracle,8,1,0
+one_sided_oracle,8,2,808
+one_sided_oracle,8,3,972
+one_sided_oracle,8,4,990
+one_sided_oracle,8,5,929
+one_sided_oracle,8,6,861
+one_sided_oracle,8,7,761
+one_sided_oracle,8,8,654
+one_sided_oracle,8,9,555
+one_sided_oracle,8,10,542
+one_sided_oracle,8,11,433
+one_sided_oracle,8,12,394
+reciprocal_oracle,8,1,0
+reciprocal_oracle,8,2,1913
+reciprocal_oracle,8,3,1486
+reciprocal_oracle,8,4,1470
+reciprocal_oracle,8,5,1139
+reciprocal_oracle,8,6,899
+reciprocal_oracle,8,7,679
+reciprocal_oracle,8,8,505
+reciprocal_oracle,8,9,372
+reciprocal_oracle,8,10,301
+reciprocal_oracle,8,11,273
+reciprocal_oracle,8,12,204
+random,9,1,0
+random,9,2,361
+random,9,3,363
+random,9,4,385
+random,9,5,341
+random,9,6,353
+random,9,7,344
+random,9,8,323
+random,9,9,348
+random,9,10,295
+random,9,11,343
+random,9,12,326
+recon,9,1,0
+recon,9,2,361
+recon,9,3,366
+recon,9,4,295
+recon,9,5,348
+recon,9,6,319
+recon,9,7,337
+recon,9,8,351
+recon,9,9,369
+recon,9,10,347
+recon,9,11,327
+recon,9,12,382
+"mf, popularity only",9,1,0
+"mf, popularity only",9,2,361
+"mf, popularity only",9,3,311
+"mf, popularity only",9,4,433
+"mf, popularity only",9,5,585
+"mf, popularity only",9,6,633
+"mf, popularity only",9,7,520
+"mf, popularity only",9,8,508
+"mf, popularity only",9,9,507
+"mf, popularity only",9,10,467
+"mf, popularity only",9,11,408
+"mf, popularity only",9,12,383
+"mf, shuffled taste",9,1,0
+"mf, shuffled taste",9,2,354
+"mf, shuffled taste",9,3,600
+"mf, shuffled taste",9,4,644
+"mf, shuffled taste",9,5,708
+"mf, shuffled taste",9,6,731
+"mf, shuffled taste",9,7,730
+"mf, shuffled taste",9,8,610
+"mf, shuffled taste",9,9,582
+"mf, shuffled taste",9,10,541
+"mf, shuffled taste",9,11,450
+"mf, shuffled taste",9,12,411
+"mf, one-sided",9,1,0
+"mf, one-sided",9,2,396
+"mf, one-sided",9,3,509
+"mf, one-sided",9,4,508
+"mf, one-sided",9,5,603
+"mf, one-sided",9,6,542
+"mf, one-sided",9,7,584
+"mf, one-sided",9,8,585
+"mf, one-sided",9,9,553
+"mf, one-sided",9,10,540
+"mf, one-sided",9,11,538
+"mf, one-sided",9,12,480
+mf,9,1,0
+mf,9,2,396
+mf,9,3,605
+mf,9,4,678
+mf,9,5,748
+mf,9,6,718
+mf,9,7,720
+mf,9,8,674
+mf,9,9,639
+mf,9,10,619
+mf,9,11,543
+mf,9,12,499
+one_sided_oracle,9,1,0
+one_sided_oracle,9,2,731
+one_sided_oracle,9,3,900
+one_sided_oracle,9,4,946
+one_sided_oracle,9,5,912
+one_sided_oracle,9,6,849
+one_sided_oracle,9,7,771
+one_sided_oracle,9,8,671
+one_sided_oracle,9,9,625
+one_sided_oracle,9,10,504
+one_sided_oracle,9,11,447
+one_sided_oracle,9,12,397
+reciprocal_oracle,9,1,0
+reciprocal_oracle,9,2,1825
+reciprocal_oracle,9,3,1483
+reciprocal_oracle,9,4,1458
+reciprocal_oracle,9,5,1179
+reciprocal_oracle,9,6,893
+reciprocal_oracle,9,7,670
+reciprocal_oracle,9,8,530
+reciprocal_oracle,9,9,405
+reciprocal_oracle,9,10,324
+reciprocal_oracle,9,11,268
+reciprocal_oracle,9,12,228

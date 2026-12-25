@@ -27,6 +27,9 @@ RANKER_COLORS = {
     "one_sided_oracle": "#eda100",
     "reciprocal_oracle": "#e87ba4",
     "gale_shapley": "#008300",
+    # The last two slots, shared with SIDE_COLORS below: never put sides and these in one chart.
+    "mf": "#4a3aa7",
+    "recon": "#e34948",
 }
 LABELS = {
     "random": "Random",
@@ -35,6 +38,8 @@ LABELS = {
     "one_sided_oracle": "One-sided oracle",
     "reciprocal_oracle": "Reciprocal oracle",
     "gale_shapley": "Gale-Shapley",
+    "mf": "Matrix factorization",
+    "recon": "RECON",
 }
 
 # Sides are a different kind of entity from rankers, so they get their own pair

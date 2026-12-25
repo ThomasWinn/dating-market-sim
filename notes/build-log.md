@@ -738,3 +738,23 @@ same number of people and the same share of pairs seen, for both the real and th
 
 **Still guesses:** like rates, likes read per day, and how serious people are. The speed daters were
 Columbia students, so ages cluster around 26.
+
+## Step 14: Matrix factorization
+
+**What:** `rankers/mf.py`, one logistic model per direction, refit every night from likes and passes.
+Design: `docs/superpowers/specs/2026-12-26-matrix-factorization-design.md`. Settings were chosen on seeds
+100 and up; reported numbers use seeds 0 and up. This is the plan's Phase 3 except running MODE on
+its guesses, which waits for Phase 2.
+
+**Two traps, both worth remembering:**
+- **The measuring code changed the run.** To compare guesses with the truth, I wrapped the ranker and
+  returned its scores as float32. That erased the 1e-9 noise that breaks ties, so on day 1 every man saw
+  the same 10 women instead of 400 different ones. It cost 22% of the matches, and I only noticed because the
+  number disagreed with the tuning runs.
+- **Beating "popularity only" didn't prove it had learned taste.** Personal lists also spread likes out.
+  Shuffling the learned tastes between people kept most of the gain, so I made that a permanent control.
+
+**Plan's guess vs. result:** the plan expected a model trained on Elo's logs to be confidently wrong about
+people Elo never showed. Elo shows everyone at least 10 times here, so that didn't happen. Popularity's
+logs do it instead: 11% of men were shown under 10 times, and the model overestimates how often women
+like the people it hasn't seen (7.7% vs. 5.6%).

@@ -21,6 +21,13 @@ def pair_part(likes: np.ndarray) -> np.ndarray:
     return x - x.mean(axis=1, keepdims=True) - x.mean(axis=0, keepdims=True) + x.mean()
 
 
+def auc(guess: np.ndarray, likes: np.ndarray) -> float:
+    """Chance that a random yes has a higher guess than a random no. 0.5 is a coin flip."""
+    ranks = np.argsort(np.argsort(guess)) + 1
+    yes = likes.sum()
+    return float((ranks[likes].sum() - yes * (yes + 1) / 2) / (yes * (len(likes) - yes)))
+
+
 def agreement(likes: np.ndarray) -> float:
     """Two-way variance components: popularity / (popularity + pair part)."""
     n, m = likes.shape

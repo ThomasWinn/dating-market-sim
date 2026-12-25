@@ -163,6 +163,7 @@ test("reasons in plain words", () => {
     ["popularity", 0, 0, "0 people had liked them by that morning"],
     ["elo", 0.81, 0.79, "Similar ratings: you're at 81%, they're at 79%"],
     ["reciprocal_oracle", 0.5, 0.2, "50% chance you like them × 20% they like you back = 10%"],
+    ["mf", 0.5, 0.2, "Our guess: 50% chance you like them × 20% they like you back = 10%"],
     ["one_sided_oracle", 0.5, 0, "50% chance you like them"],
     ["recon", 0.4, 0.1, "They fit your type 40%, you fit theirs 10%: 16% combined"],
     ["recon", 0, 0, "They fit your type 0%, you fit theirs 0%: 0% combined"],
