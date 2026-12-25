@@ -4,7 +4,7 @@ import pytest
 
 from rankers.base import MarketState, Ranker, Swipes
 from rankers.baselines import OneSidedOracle, PopularityRanker, RandomRanker, ReciprocalOracle
-from rankers.elo import EloRanker
+from rankers.elo import EloRanker, _percentiles
 from sim.config import Config
 from sim.market import simulate
 from sim.metrics import summarize
@@ -27,6 +27,16 @@ def state(world, likes_received=None):
 @pytest.fixture(scope="module")
 def world():
     return build_world(CFG, seed=0)
+
+
+def test_percentiles_are_ranks_within_a_side():
+    rng = np.random.default_rng(0)
+    pct = _percentiles(np.array([10.0, 40.0, 20.0, 30.0]), rng)
+    np.testing.assert_allclose(pct, [0.125, 0.875, 0.375, 0.625])
+    # All tied (day 0): still each percentile once, in a different order on different draws.
+    tied = [tuple(_percentiles(np.full(4, 1500.0), rng)) for _ in range(20)]
+    assert all(sorted(t) == [0.125, 0.375, 0.625, 0.875] for t in tied)
+    assert len(set(tied)) > 1
 
 
 def test_elo_update_by_hand(world):

@@ -68,6 +68,7 @@ class Config:
     explore_frac: float = 0.1  # share of popularity / Elo slots filled at random (every 10th)
     elo_start: float = 1500.0
     elo_k: float = 32.0  # K: most a rating can move per swipe. Higher = faster but noisier
+    recon_bins: int = 5  # RECON cuts each trait into this many equal-width buckets
 
 
 # Exposure target: the share of the other side an average user sees while browsing over a

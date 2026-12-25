@@ -14,6 +14,7 @@ from rankers.baselines import (
 )
 from rankers.elo import EloRanker
 from rankers.gale_shapley import GaleShapleyRanker
+from rankers.recon import ReconRanker
 from sim.config import Config
 from sim.market import simulate
 from sim.metrics import summarize
@@ -31,6 +32,7 @@ RANKERS = {
         OneSidedOracle,
         ReciprocalOracle,
         GaleShapleyRanker,
+        ReconRanker,
     )
 }
 
