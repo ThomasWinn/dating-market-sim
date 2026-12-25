@@ -20,9 +20,12 @@ import {
 const PEOPLE = {
   n: 2,
   days: 2,
+  seed: 0,
   sides: { a: { appeal: [0.75, 0.25] }, b: { appeal: [0.75, 0.25] } },
 };
 const raw = () => ({
+  n: 2,
+  seed: 0,
   ranker: "popularity",
   explore_slots: [9],
   browse: {
@@ -82,6 +85,8 @@ test("an unread like doesn't count as unread if the pair matched anyway", () => 
   // Both like each other on day 0. A reads first and matches; B's copy is never reviewed.
   const r = indexReplay(
     {
+      n: 2,
+      seed: 0,
       ranker: "random",
       explore_slots: [],
       browse: {
@@ -155,7 +160,11 @@ test("reasons in plain words", () => {
     ["elo", 0.81, 0.79, "Similar ratings: you're at 81%, they're at 79%"],
     ["reciprocal_oracle", 0.5, 0.2, "50% chance you like them × 20% they like you = 10%"],
     ["one_sided_oracle", 0.5, 0, "50% chance you like them"],
-    ["recon", 0.4, 0.1, "They fit your type 40%, you fit theirs 10%"],
+    ["recon", 0.4, 0.1, "They fit your type 40%, you fit theirs 10%: 16% combined"],
+    ["recon", 0, 0, "They fit your type 0%, you fit theirs 0%: 0% combined"],
+    ["recon", null, 0.1, "You fit their type 10%. You haven't liked anyone yet"],
+    ["recon", 0.4, null, "They fit your type 40%. They haven't liked anyone yet"],
+    ["recon", null, null, "Random draw: neither of you has liked anyone yet"],
     ["random", 0, 0, "Random draw"],
   ];
   for (const [ranker, r1, r2, want] of cases) assert.equal(reasonText(ranker, r1, r2, false), want);
@@ -178,6 +187,20 @@ test("the most appealing person stands in the middle of their crowd", () => {
     assert.ok(dist(xyz, 1, cx) < dist(xyz, 2, cx));
     assert.ok(dist(xyz, 2, cx) < dist(xyz, 0, cx));
   }
+});
+
+test("crowds of any size stay apart and in view", () => {
+  for (const n of [500, 2000]) {
+    const appeal = Array.from({ length: n }, (_, i) => i / n);
+    const xs = [0, 1].map((side) => [...crowdLayout(appeal, side)].filter((_, i) => i % 3 === 0));
+    assert.ok(Math.max(...xs[0]) < -3 && Math.min(...xs[1]) > 3, `${n} per side overlap`);
+    assert.ok(Math.min(...xs[0]) > -30 && Math.max(...xs[1]) < 30, `${n} per side out of view`);
+  }
+});
+
+test("a run from a different export is refused", () => {
+  assert.throws(() => indexReplay({ ...raw(), seed: 1 }, PEOPLE), /different export/);
+  assert.throws(() => indexReplay({ ...raw(), n: 3 }, PEOPLE), /different export/);
 });
 
 test("sampling is capped, even and repeatable", () => {

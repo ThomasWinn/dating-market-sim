@@ -41,7 +41,7 @@ It works if a viewer can answer these without reading code:
 | Random | "random draw" |
 | Popularity | likes that person had received by that morning |
 | Elo | both people's rating percentiles that morning |
-| RECON | how well each fits the other's taste, and the combined score |
+| RECON | how well each fits the other's taste, and the combined score; says so when someone hasn't liked anyone yet |
 | One-sided oracle | true chance you like them |
 | Reciprocal oracle | both true chances, and their product |
 

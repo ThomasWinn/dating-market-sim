@@ -51,7 +51,9 @@ function start(people, picks, replays) {
   $("#app").hidden = false;
   const scene = createScene($("#scene"), people);
   shown.forEach((replay, i) => scene.setReplay(i, replay));
-  new ResizeObserver(() => scene.resize()).observe($("#scene"));
+  // Resizing clears the canvas, so do it in frame(), right before the next draw.
+  let resized = true;
+  new ResizeObserver(() => (resized = true)).observe($("#scene"));
 
   function setPlaying(on) {
     if (on && time >= end) time = 0;
@@ -164,7 +166,10 @@ function start(people, picks, replays) {
       } catch (error) {
         console.error(error);
         setPlaying(false);
-        showMessage(`Couldn't load the saved run for ${info[name].label}.`, { help: true });
+        showMessage(
+          `Couldn't load the saved run for ${info[name].label}. Reload the page, or export again.`,
+          { help: true },
+        );
         return;
       }
       if (picker.value !== name) return; // picked something else while this was loading
@@ -207,6 +212,10 @@ function start(people, picks, replays) {
       renderCard(day);
     }
     $("#timeline").value = time;
+    if (resized) {
+      resized = false;
+      scene.resize();
+    }
     scene.draw(day, time - day);
     requestAnimationFrame(frame);
   }

@@ -12,6 +12,9 @@ const pairKey = (n, side, id, otherId) => (side === 0 ? id * n + otherId : other
 export function indexReplay(raw, people) {
   const { n, days } = people;
   const { browse, inbox } = raw;
+  if (raw.n !== n || raw.seed !== people.seed) {
+    throw new Error(`${raw.ranker} comes from a different export than people.json`);
+  }
   const perDay = () => Array.from({ length: days + 1 }, () => []);
   const likesByDay = perDay();
   const matchesByDay = perDay();
@@ -121,6 +124,15 @@ export function personHistory(replay, side, id, day) {
 
 const pct = (x) => `${Math.round(100 * x)}%`;
 
+// null = that person hadn't liked anyone yet, so RECON didn't know their type.
+function reconReason(r1, r2) {
+  if (r1 === null && r2 === null) return "Random draw: neither of you has liked anyone yet";
+  if (r1 === null) return `You fit their type ${pct(r2)}. You haven't liked anyone yet`;
+  if (r2 === null) return `They fit your type ${pct(r1)}. They haven't liked anyone yet`;
+  const combined = r1 + r2 ? (2 * r1 * r2) / (r1 + r2) : 0;
+  return `They fit your type ${pct(r1)}, you fit theirs ${pct(r2)}: ${pct(combined)} combined`;
+}
+
 export function reasonText(ranker, r1, r2, isExploration) {
   if (isExploration) return "Random exploration slot";
   switch (ranker) {
@@ -131,7 +143,7 @@ export function reasonText(ranker, r1, r2, isExploration) {
     case "elo":
       return `Similar ratings: you're at ${pct(r1)}, they're at ${pct(r2)}`;
     case "recon":
-      return `They fit your type ${pct(r1)}, you fit theirs ${pct(r2)}`;
+      return reconReason(r1, r2);
     case "one_sided_oracle":
       return `${pct(r1)} chance you like them`;
     case "reciprocal_oracle":
@@ -146,12 +158,14 @@ export function sampleLikes(likes, max) {
   return Array.from({ length: max }, (_, i) => likes[Math.floor((i * likes.length) / max)]);
 }
 
-// x, y, z per person: a sunflower spiral with the most appealing person in the middle.
+// x, y, z per person: a sunflower spiral with the most appealing person in the middle. Above 500
+// people a side it packs tighter, so the crowds stay the same size and don't overlap.
 export function crowdLayout(appeal, side) {
   const order = appeal.map((_, i) => i).sort((i, j) => appeal[j] - appeal[i]);
   const xyz = new Float32Array(3 * appeal.length);
+  const spacing = 0.55 * Math.min(1, Math.sqrt(500 / appeal.length));
   order.forEach((person, k) => {
-    const radius = 0.55 * Math.sqrt(k);
+    const radius = spacing * Math.sqrt(k);
     xyz[3 * person] = (side === 0 ? -16 : 16) + radius * Math.cos(k * GOLDEN_ANGLE);
     xyz[3 * person + 2] = radius * Math.sin(k * GOLDEN_ANGLE);
   });

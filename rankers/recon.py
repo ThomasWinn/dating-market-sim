@@ -38,8 +38,9 @@ def preference_profiles(counts: np.ndarray) -> np.ndarray:
     (x, k), the shares across buckets sum to 1.
 
     Someone who hasn't liked anyone yet gets uniform shares: no known type, so everyone fits them
-    equally. All-zero shares would make every score involving them 0, and hide them from everyone
-    until their first like.
+    equally. All-zero shares would make every score involving them 0, which keeps them off
+    everyone's list until their first like. Uniform shares don't help right away, because people
+    with a known type still score higher, but newcomers surface after a few days.
     """
     total = counts.sum(axis=2, keepdims=True)
     uniform = np.full(counts.shape, 1 / counts.shape[2])

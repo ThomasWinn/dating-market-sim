@@ -11,6 +11,8 @@ x is the viewer and y is the person shown:
     one_sided_oracle    P(x likes y), 0
     reciprocal_oracle   P(x likes y), P(y likes x)
 
+RECON knows nobody's type until their first like. Its reason for that direction is None.
+
 Recording never draws from the ranker's random generator, so a recorded run is identical to an
 unrecorded one.
 """
@@ -70,11 +72,13 @@ def _reasons(ranker: Ranker, side: str, state: MarketState) -> tuple[np.ndarray,
             me, them = (midrank_percentile(ranker.rating[s]) for s in (side, other))
             return me[:, None], them[None, :]
         case "recon":
-            mine, theirs = (preference_profiles(ranker.counts[s]) for s in (side, other))
-            return (
-                compatibility(mine, ranker.bins[other]),
-                compatibility(theirs, ranker.bins[side]).T,
-            )
+            # NaN where the person whose taste it is hasn't liked anyone yet.
+            fit = {}
+            for s in SIDES:
+                counts = ranker.counts[s]
+                fit[s] = compatibility(preference_profiles(counts), ranker.bins[OTHER[s]])
+                fit[s][counts.sum(axis=(1, 2)) == 0] = np.nan
+            return fit[side], fit[other].T
         case "one_sided_oracle":
             return state.world.probs(side), zero
         case "reciprocal_oracle":
@@ -100,15 +104,17 @@ def build_replay(world: World, ranker: Ranker) -> dict:
 
     b = res.browse
     r = reasons[b["day"], b["side"], b["viewer"], b["position"]].round(4)
+    r1, r2 = np.where(np.isnan(r), None, r).T.tolist()  # JSON has no NaN
     summary = summarize(world, res)
     return {
         "ranker": ranker.name,
+        "n": n,
+        "seed": world.seed,
         "summary": {k: summary[k] for k in ("matches", "zero_match_pct", "dead_like_share")},
         "explore_slots": exploration_slots(cfg.list_len, cfg.explore_frac)
         if ranker.explore
         else [],
-        "browse": {k: v.astype(int).tolist() for k, v in b.items()}
-        | {"r1": r[:, 0].tolist(), "r2": r[:, 1].tolist()},
+        "browse": {k: v.astype(int).tolist() for k, v in b.items()} | {"r1": r1, "r2": r2},
         "inbox": {k: v.astype(int).tolist() for k, v in res.inbox.items()},
     }
 

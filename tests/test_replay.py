@@ -90,11 +90,35 @@ def test_recon_reason_uses_both_directions(world):
 
     ranker.scores = keep
     b = columns(build_replay(world, ranker))
-    rows = np.flatnonzero(b["day"] == CFG.days - 1)
+    known = np.array([x is not None and y is not None for x, y in zip(b["r1"], b["r2"])])
+    rows = np.flatnonzero((b["day"] == CFG.days - 1) & known)
     for i in np.random.default_rng(0).choice(rows, 10, replace=False):
         r1, r2 = b["r1"][i], b["r2"][i]
         score = morning[CFG.days - 1, SIDES[b["side"][i]]][b["viewer"][i], b["shown"][i]]
         assert (2 * r1 * r2 / (r1 + r2) if r1 + r2 else 0) == pytest.approx(score, abs=1e-3)
+
+
+def test_recon_reason_is_missing_until_someone_has_liked_anyone(world):
+    replay = build_replay(world, ReconRanker())
+    browse, inbox = replay["browse"], replay["inbox"]
+    first_like = {}  # (side, person) -> day of their first like, sent or given back
+    likes = [
+        *zip(browse["side"], browse["viewer"], browse["day"], browse["liked"]),
+        *zip(inbox["side"], inbox["recipient"], inbox["day_reviewed"], inbox["liked_back"]),
+    ]
+    for side, person, day, liked in likes:
+        if liked:
+            first_like[side, person] = min(day, first_like.get((side, person), day))
+
+    rows = zip(*(browse[k] for k in ("side", "viewer", "shown", "day", "r1", "r2")))
+    for side, viewer, shown, day, r1, r2 in rows:
+        assert (r1 is None) == (first_like.get((side, viewer), 99) >= day)
+        assert (r2 is None) == (first_like.get((1 - side, shown), 99) >= day)
+
+
+def test_replay_says_which_world_it_came_from(world):
+    replay = build_replay(world, RandomRanker())
+    assert (replay["n"], replay["seed"]) == (60, 0)
 
 
 def test_only_exploring_rankers_have_exploration_slots(world):
